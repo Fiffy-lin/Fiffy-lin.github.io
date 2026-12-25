@@ -11,12 +11,13 @@ dialog{width:min(540px,96%);max-height:94dvh;overflow:auto;overscroll-behavior:c
 @media(max-width:520px){.periods{font-size:13px;flex-wrap:wrap}.periods .flex{gap:2px}.periods button{padding:7px}.periods b{letter-spacing:-.3px}.cal .legend{gap:10px;font-size:13px}}
 .muscle{scroll-margin-top:74px;margin:18px 0 25px}.groupTitle{border-radius:10px;background:#e8f4d9;padding:10px 12px;margin-bottom:8px}.groupTitle span{color:#405d1d;font-size:14px;font-weight:600}.guide{color:#606958;font-size:14px;margin:6px 4px 10px}.hero h2{font-size:clamp(20px,2.1vw,29px);white-space:normal;line-height:1.35;overflow:visible;max-width:93%;text-shadow:0 1px 6px #050704}.dayTitle{margin-top:16px;font-size:17px}.dayline button{font-size:14px;text-align:right;max-width:68%;padding-inline:0}.dayline{flex-wrap:nowrap}.muscle .exercise b{max-width:61%}.muscle .exercise span{color:#57624c;font-size:14px}.item .grow b{line-height:1.4}dialog h2{font-size:18px}
 @media(max-width:790px){.hero h2{font-size:20px}.hero{min-height:215px;height:auto}.hero .lime{margin-top:15px}.hero h2{max-width:100%}.dayline button{font-size:13px}}
+.readcopy{color:#53472c;background:#fff4d8;border-radius:12px;line-height:1.6;font-size:14px;padding:12px 16px;margin-bottom:14px}.sharebar{display:flex;align-items:center}.sharebar .sharebutton{color:#40592a;text-decoration:underline;text-underline-offset:3px}#shareURL{font-size:14px;resize:none;overflow-wrap:anywhere}#shareMsg{color:#466229}
 </style><header><div class="wrap"><div class="brand"><span class="mark"><svg viewBox="0 0 32 32"><path d="M2 25 14 7h6L8 25zm10 0L24 7h6L18 25z"/></svg></span>PACE</div><nav></nav><div class="flex"><button id="settings" aria-label="数据与设置"></button><button class="dark" id="add">解锁编辑</button></div></div></header><main></main><dialog><form></form></dialog>
 <script>
 const $=s=>document.querySelector(s),dlg=$('dialog'),form=$('form'),icons={
 next:'M9 5l7 7-7 7',prev:'M15 5l-7 7 7 7',close:'M6 6l12 12M6 18L18 6',edit:'M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',play:'M6 4l13 8-13 8z',settings:'M3 7h5m4 0h9M3 17h10m4 0h4M12 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',0:'M6 4l-2 2 4 4 2-2zM16 14l-2 2 4 4 2-2zM9 9l6 6M3 8l3 3m12 2 3 3M8 3l3 3m2 12 3 3',1:'M2 12h5l3-9 4 18 3-9h5',2:'M12 20C3 20 2 14 2 9q8 1 10 11Q14 10 22 9q0 11-10 11zM8 10q0-4 4-8 4 4 4 8',3:'M13 2L4 14h7l-1 8 10-13h-8z'}
 const icon=k=>`<svg viewBox="0 0 24 24" fill="${k=='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${icons[k]}"/></svg>`
-const types=['力量','有氧','拉伸','其他'],colors=['#e4f9be','#dfeaff','#efe4ff','#ffebd7'],week='日一二三四五六',pad=n=>String(n).padStart(2,'0'),date=d=>new Date(d+'T12:00:00'),key=t=>[t.getFullYear(),pad(t.getMonth()+1),pad(t.getDate())].join('-'),today=()=>key(new Date()),shift=(d,n)=>{let t=date(d);t.setDate(t.getDate()+n);return key(t)},monday=d=>shift(d,-((date(d).getDay()+6)%7)),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),uid=()=>crypto.randomUUID()
+const types=['力量','有氧','拉伸','其他'],colors=['#e4f9be','#dfeaff','#efe4ff','#ffebd7'],week='日一二三四五六',pad=n=>String(n).padStart(2,'0'),date=d=>new Date(d+'T12:00:00'),key=t=>[t.getFullYear(),pad(t.getMonth()+1),pad(t.getDate())].join('-'),today=()=>key(new Date()),shift=(d,n)=>{let t=date(d);t.setDate(t.getDate()+n);return key(t)},monday=d=>shift(d,-((date(d).getDay()+6)%7)),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),uid=()=>crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),(v,i)=>([4,6,8,10].includes(i)?'-':'')+v.toString(16).padStart(2,'0')).join('')
 const anchor='2026-12-25',parts={0:'背',1:'胸',3:'腿（股四）',8:'腿（腘绳）'}
 function group(part,names,alias,sets='6–8',hint='选 1–2 个动作，组数合计'){
  return {part,names:names.split('|'),alias,sets,hint}
@@ -85,8 +86,95 @@ async function api(body){
   return await res.json()
  }finally{clearTimeout(stop)}
 }
+let pendingRefresh=false,fallback=null,showingCopy=false,shareSource=''
+const cacheKey='pace-public-cache-1'
+function packet(data,revision){
+ return [Date.now(),revision,data.items.map(a=>[a.d,a.name,a.split,a.done?1:0,a.origin,a.moves.map(m=>[m.name,m.w])]),data.skip,data.delays]
+}
+function unpack(pack){
+ const [stamp,revision,entries,skip,delays]=pack
+ if(!Number.isSafeInteger(stamp)||!Number.isSafeInteger(revision)||!Array.isArray(entries)||entries.length>20000||!Array.isArray(skip)||!Array.isArray(delays))throw Error()
+ const items=entries.map(([d,name,split,done,origin,ex])=>({id:uid(),d,name,split,done:done===1,origin,note:'',moves:ex.map(([name,w])=>({name,w,r:''}))}))
+ return migrate({items,skip,delays})
+}
+function copyTime(t){
+ let dt=new Date(t)
+ return key(dt)+' '+pad(dt.getHours())+':'+pad(dt.getMinutes())
+}
+function encodeBytes(bytes){
+ let out=''
+ for(let b of bytes)out+=String.fromCharCode(b)
+ return btoa(out).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+}
+async function makeLink(pack){
+ let bytes=new TextEncoder().encode(JSON.stringify(pack)),type='u'
+ if(typeof CompressionStream!=='undefined'){
+  let stream=new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'))
+  bytes=new Uint8Array(await new Response(stream).arrayBuffer());type='z'
+ }
+ return 'https://fiffy-lin.github.io/fitness/?v=share1#pace='+type+encodeBytes(bytes)
+}
+async function readLink(hash){
+ if(!hash.startsWith('#pace=')||hash.length>1500000)throw Error()
+ let bytes=Uint8Array.from(atob(hash.slice(7).replaceAll('-','+').replaceAll('_','/')),s=>s.charCodeAt(0))
+ if(hash[6]==='z'){
+  let reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate')).getReader()
+  let chunks=[],size=0
+  for(;;){
+   const {done,value}=await reader.read()
+   if(done)break
+   if((size+=value.length)>2000000){await reader.cancel();throw Error()}
+   chunks.push(value)
+  }
+  bytes=await new Blob(chunks).arrayBuffer()
+ }else if(hash[6]!=='u')throw Error()
+ return JSON.parse(new TextDecoder().decode(bytes))
+}
+function showCopy(){
+ if(!fallback||access)return false
+ db=unpack(fallback);saved=structuredClone(db);rev=0;showingCopy=true
+ render();return true
+}
+function savePublic(){
+ fallback=packet(db,rev);shareSource='本机缓存';showingCopy=false
+ try{localStorage.setItem(cacheKey,JSON.stringify(fallback))}catch{}
+}
+async function startPublic(){
+ let best=null
+ function consider(p,label){
+  try{
+   if(!p)return
+   unpack(p)
+   if(!best||p[1]>best[1]||p[1]===best[1]&&p[0]>best[0]){best=p;shareSource=label}
+  }catch{}
+ }
+ try{consider(JSON.parse(localStorage.getItem(cacheKey)),'本机缓存')}catch{}
+ try{consider(await readLink(location.hash),'分享副本')}catch{}
+ if(!rev&&!access){fallback=best;showCopy()}
+ refresh()
+}
+async function share(){
+ if(!fallback)return
+ const pack=fallback
+ modal('分享训练日历','<p>正在生成只读链接…</p>')
+ try{
+  const url=await makeLink(pack)
+  if(!dlg.open)return
+  modal('分享训练日历','<p class="notice">链接附带 '+copyTime(pack[0])+' 的公开记录。可查看日期、动作和重量，不含私人次数、备注或编辑口令。</p><p class="muted">联网后会尝试更新。如果朋友无法访问数据服务，可以直接查看链接里的副本。训练更新后可重新分享。</p><textarea readonly aria-label="分享链接" rows="2" id="shareURL"></textarea>'+action('复制分享链接','copyShare()','lime wide')+(navigator.share?action('系统分享','systemShare()','square wide'):'')+'<p id="shareMsg" role="status"></p>')
+  $('#shareURL').value=url
+ }catch{modal('分享训练日历','<p>生成链接失败，请换用新版浏览器。</p>')}
+}
+async function copyShare(){
+ let field=$('#shareURL')
+ try{await navigator.clipboard.writeText(field.value);$('#shareMsg').textContent='已复制，可以发给朋友了。'}
+ catch{field.focus();field.select();$('#shareMsg').textContent='请长按选中的链接复制。'}
+}
+async function systemShare(){
+ try{await navigator.share({title:'PACE 训练日历',url:$('#shareURL').value})}catch{}
+}
+
 function setData(result){
- db=migrate(result.data);saved=structuredClone(db);rev=result.rev
+ db=migrate(result.data);saved=structuredClone(db);rev=result.rev;savePublic()
  if(lastDay!==today()){if(focusDate===lastDay)focusDate=today();lastDay=today()}
  render()
 }
@@ -96,17 +184,18 @@ function statusLine(s){
 async function refresh(){
  if(saving||dlg.open)return
  let id=++reading
- statusLine('正在同步…')
+ if(!showingCopy)statusLine('正在同步…')
  try{
   let data=await api(access?{op:'read',token:access}:null)
   if(id!==reading||saving)return
-  if(dlg.open){statusLine('点击刷新');return}
+  if(dlg.open){statusLine('点击刷新');pendingRefresh=true;return}
   setData(data)
  }catch(e){
   if(id!==reading)return
   if(e.message==='401'&&access)return lock()
+  if(showingCopy){statusLine('只读副本 · 重试');return}
   statusLine('连接失败，点击重试')
-  if(!rev)$('main').innerHTML='<section class="card intro"><h2>暂时无法连接云端</h2><p class="muted">请检查网络后重试</p>'+action('重新加载','refresh()','lime wide')+'</section>'
+  if(!rev)$('main').innerHTML='<section class="card intro"><h2>暂时无法连接云端</h2><p class="muted">若网络无法连接，请向分享者索取「分享日历」生成的完整链接。</p>'+action('重新加载','refresh()','lime wide')+'</section>'
  }
 }
 function lock(){
@@ -117,7 +206,7 @@ function lock(){
  db=migrate({items:[]});saved=structuredClone(db);draft=null;options=[];rows=[]
  dlg.close();form.innerHTML='';$('#add').textContent='解锁编辑'
  $('main').innerHTML='<p class="intro muted">正在读取训练记录…</p>'
- refresh()
+ showCopy();refresh()
 }
 function unlock(d='',id=''){
  if(saving)return
@@ -165,7 +254,7 @@ async function commit(){
    dlg.close();saving=false;refresh();return false
   }
   statusLine('未保存')
-  alert('未能保存到云端，请检查网络后重试。')
+  alert('未能保存到云端，若网络无法连接，请向分享者索取「分享日历」生成的完整链接。。')
   return false
  }finally{saving=false;form.inert=false}
 }
@@ -275,7 +364,7 @@ function render(){
  let hero=`<section class="hero"><b class="tag">●　${a?.d===now?'今日训练':'下次训练 · '+(a?.d.slice(5)||'待定')}</b><h2>${esc(titleFor(a)||'休息日')}</h2><div class="flex">${icon(0)} 力量训练</div>${a?action(a.d===now?(access?'记录训练':'查看训练'):'查看计划',openRow(a),'lime'):''}</section>`
  let counts=`<section class="card numbers"><div class="row"><h2>训练次数</h2>${action('全部记录 ›','go(2)','muted')}</div><div class="totals">${totals.map((n,i)=>'<div><small>'+['本周','本月','累计'][i]+'</small><b>'+n+'</b></div>').join('')}</div>${access?action('＋ 补记训练','extra()','square wide'):action('查看训练日历','go(1)','square wide')}</section>`
  let side=`<section class="card"><div class="row"><h2>${page?'接下来':'最近训练'}</h2>${action(page?'未来 30 天 ›':'全部 ›',page?'upcoming()':'go(2)','muted')}</div>${(page?next:done).slice(0,5).map(item).join('')||'<p class="empty">暂无训练记录</p>'}${!done.length?action('导入训练记录','settings()','square wide'):''}</section>`
- $('main').innerHTML=`<div class="intro row"><div><h1>${['训练概览','训练计划','训练记录'][page]}</h1><p class="muted">${t.getFullYear()}年${t.getMonth()+1}月${t.getDate()}日　星期${week[t.getDay()]}</p></div><div class="syncbox"><button id="cloudState" onclick="refresh()">${access?'已解锁 · 已同步':'只读 · 已同步'}</button>${access?action('数据设置','settings()','muted'):''}</div></div>`+(page===2?'<section class="card">'+(done.map((x,i)=>(!i||done[i-1].d.slice(0,7)!==x.d.slice(0,7)?'<h3 style="padding:15px 0">'+x.d.slice(0,7)+'</h3>':'')+item(x)).join('')||'<p class="empty">暂无训练记录</p>')+'</section>':`<div class="cycle"><div><b>三分化</b>　背 · 胸 · 休 · 腿 · 休</div>${action('未来 30 天 ›','upcoming()','square')}</div><div class="grid">${page?'':hero+counts}${calendar()+side}</div>`)+ '<footer>云端同步 · 备注仅解锁后可见</footer>'
+ $('main').innerHTML=`<div class="intro row"><div><h1>${['训练概览','训练计划','训练记录'][page]}</h1><p class="muted">${t.getFullYear()}年${t.getMonth()+1}月${t.getDate()}日　星期${week[t.getDay()]}</p></div><div class="syncbox"><button id="cloudState" onclick="refresh()">${access?'已解锁 · 已同步':showingCopy?'只读副本 · 刷新':'只读 · 已同步'}</button><div class="sharebar">${access?action('数据设置','settings()','muted'):''}${action('分享日历','share()','sharebutton')}</div></div></div>${showingCopy?'<div class="readcopy">'+shareSource+' · '+copyTime(fallback[0])+'<br>当前显示只读副本，新记录需联网同步或获取新链接。</div>':''}`+(page===2?'<section class="card">'+(done.map((x,i)=>(!i||done[i-1].d.slice(0,7)!==x.d.slice(0,7)?'<h3 style="padding:15px 0">'+x.d.slice(0,7)+'</h3>':'')+item(x)).join('')||'<p class="empty">暂无训练记录</p>')+'</section>':`<div class="cycle"><div><b>三分化</b>　背 · 胸 · 休 · 腿 · 休</div>${action('未来 30 天 ›','upcoming()','square')}</div><div class="grid">${page?'':hero+counts}${calendar()+side}</div>`)+ '<footer>云端同步 · 备注仅解锁后可见</footer>'
 }
 function go(i){page=i;change(0);scrollTo(0,0)}
 function modal(title,html){
@@ -437,11 +526,11 @@ $('#settings').innerHTML='↻'
 $('#settings').onclick=()=>access?lock():refresh()
 $('#add').onclick=()=>{if(!access)return unlock();let a=rows.find(x=>x.d===today());a?view(a.id):create()}
 dlg.oncancel=e=>{if(saving)e.preventDefault()}
-dlg.onclose=()=>{if(!dlg.open){form.innerHTML='';draft=null;options=[];if(!rev)refresh()}}
+dlg.onclose=()=>{if(!dlg.open){form.innerHTML='';draft=null;options=[];if(pendingRefresh||(!rev&&!showingCopy)){pendingRefresh=false;refresh()}}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
 window.addEventListener('online',refresh)
 window.addEventListener('pageshow',e=>{if(e.persisted)lock()})
 setInterval(()=>{if(!document.hidden)refresh()},60000)
 $('main').innerHTML='<p class="intro muted">正在读取训练记录…</p>'
-refresh()
+startPublic()
 </script></html>
