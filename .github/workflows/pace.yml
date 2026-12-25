@@ -59,7 +59,8 @@ jobs:
                   assert sets is None or type(sets) is int and 1<=sets<=99
                   moves.append([label(m['name']),label(m['w']),sets])
               entries.append([day(a['d']),label(a['name']),a['split'],int(a['done']),day(a['origin']) if a.get('origin') else None,moves])
-          result=[int(time.time()*1000),payload['rev'],entries,list(map(day,data['skip'])),list(map(day,data['delays']))]
+          reasons={day(d):label(note) for d,note in data.get('reasons',{}).items() if d in data['delays'] and len(note)<=200}
+          result=[int(time.time()*1000),payload['rev'],entries,list(map(day,data['skip'])),list(map(day,data['delays'])),reasons]
           pathlib.Path('public.json').write_text(json.dumps(result,ensure_ascii=False,separators=(',',':'))+'\n')
           print('Public entries:',len(entries),'revision:',payload['rev'])
           PY
