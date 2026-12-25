@@ -55,7 +55,9 @@ jobs:
               moves=[]
               for m in a['moves']:
                   assert not m.get('r')
-                  moves.append([label(m['name']),label(m['w'])])
+                  sets=m.get('sets')
+                  assert sets is None or type(sets) is int and 1<=sets<=99
+                  moves.append([label(m['name']),label(m['w']),sets])
               entries.append([day(a['d']),label(a['name']),a['split'],int(a['done']),day(a['origin']) if a.get('origin') else None,moves])
           result=[int(time.time()*1000),payload['rev'],entries,list(map(day,data['skip'])),list(map(day,data['delays']))]
           pathlib.Path('public.json').write_text(json.dumps(result,ensure_ascii=False,separators=(',',':'))+'\n')
