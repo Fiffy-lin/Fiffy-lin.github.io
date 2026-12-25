@@ -13,6 +13,8 @@ dialog{width:min(540px,96%);max-height:94dvh;overflow:auto;overscroll-behavior:c
 @media(max-width:790px){.hero h2{font-size:20px}.hero{min-height:215px;height:auto}.hero .lime{margin-top:15px}.hero h2{max-width:100%}.dayline button{font-size:13px}}
 .readcopy{color:#53472c;background:#fff4d8;border-radius:12px;line-height:1.6;font-size:14px;padding:12px 16px;margin-bottom:14px}.sharebar{display:flex;align-items:center}.sharebar .sharebutton{color:#40592a;text-decoration:underline;text-underline-offset:3px}#shareURL{font-size:14px;resize:none;overflow-wrap:anywhere}#shareMsg{color:#466229}
 .groupCount{text-align:right;display:flex;align-items:end;flex-direction:column;line-height:1.5}.groupCount .actual{font-size:14px;color:#1a3616;font-weight:700}.setEdit{margin:10px 0 6px}.setInput{text-align:center}.prior{display:block;font-size:13px;margin-top:5px;color:#667360}.exercise>.row{flex-wrap:wrap;gap:4px}.muscle .exercise span{max-width:100%}#setSummary{text-align:center;color:#3c5132;font-size:14px;font-weight:600}.choice{scroll-margin-bottom:125px}dialog{scroll-padding-bottom:115px}.choice .fields input{font-size:16px}.choice .fields .chip{margin-bottom:5px}
+.weekList{margin-top:10px}.weekDay{display:flex;width:100%;text-align:left;align-items:center;justify-content:start;gap:17px;padding:13px 8px;border-top:1px solid #e9ece5;border-radius:0}.weekDay:hover{background:#f5f8f0}.weekStamp{flex:none;display:flex;align-items:center;flex-direction:column;gap:3px;width:60px;padding:7px 0;border-radius:12px}.weekStamp span{font-size:13px;color:#747973;font-weight:500}.weekStamp strong{font:700 17px Arial}.currentDay .weekStamp{background:#c4fa58}.currentDay .weekStamp span{color:#273716;font-weight:700}.weekBody{flex:1;min-width:0;display:grid;gap:10px}.weekLine{display:flex;align-items:center;gap:10px;justify-content:space-between}.weekText{display:grid;min-width:0;flex:1;gap:4px;overflow-wrap:anywhere}.weekText b{line-height:1.5;font-size:16px}.weekText small,.weekRest{font-weight:400}.weekRest{color:#81877d;font-size:15px}.queued{background:#e7eeff;color:#385487}.deferred{background:#ffedd5;color:#90500a}.skippedDay .skipNote{color:#7a4c19;white-space:pre-wrap;line-height:1.5}.weekDay .pill{font-size:12px}.weekDay .done{color:#315b17}.skipDetail{white-space:pre-wrap}.weekList+.legend{justify-content:flex-end;margin-top:8px}
+@media(max-width:520px){.weekDay{padding:10px 0;gap:10px}.weekStamp{width:48px}.weekStamp strong{font-size:14px}.weekText b{font-size:14px}.weekText small{font-size:13px}.weekLine{gap:6px}.weekDay .pill{padding:5px 6px}.weekRest{font-size:14px}}
 </style><header><div class="wrap"><div class="brand"><span class="mark"><svg viewBox="0 0 32 32"><path d="M2 25 14 7h6L8 25zm10 0L24 7h6L18 25z"/></svg></span>PACE</div><nav></nav><div class="flex"><button id="settings" aria-label="数据与设置"></button><button class="dark" id="add">解锁编辑</button></div></div></header><main></main><dialog><form></form></dialog>
 <script>
 const $=s=>document.querySelector(s),dlg=$('dialog'),form=$('form'),icons={
@@ -72,7 +74,9 @@ function migrate(b){
   return {id:a.id,d:a.d,split,name:a.name,done:!!a.done,moves,note:a.moves||split==null?a.note:'',origin:validDate(a.origin)?a.origin:null}
  })
  if(new Set(items.map(x=>x.id)).size!==items.length)throw Error()
- return {version:2,items,delays:(b.delays||[]).filter(validDate),skip:(b.skip||[]).filter(validDate)}
+ const delays=(b.delays||[]).filter(validDate)
+ const reasons=Object.fromEntries(delays.filter(d=>typeof b.reasons?.[d]==='string'&&b.reasons[d].length<=200).map(d=>[d,b.reasons[d]]))
+ return {version:2,items,delays,reasons,skip:(b.skip||[]).filter(validDate)}
 }
 const endpoint='https://pace-log-fiffy-26.deluxecarrot128.chatgpt.site/sync'
 let access='',rev=0,reading=0,saving=false,expiry,lastDay=today()
@@ -89,13 +93,13 @@ async function api(body){
 let pendingRefresh=false,fallback=null,showingCopy=false,shareSource=''
 const cacheKey='pace-public-cache-1'
 function packet(data,revision){
- return [Date.now(),revision,data.items.map(a=>[a.d,a.name,a.split,a.done?1:0,a.origin,a.moves.map(m=>[m.name,m.w,m.sets??null])]),data.skip,data.delays]
+ return [Date.now(),revision,data.items.map(a=>[a.d,a.name,a.split,a.done?1:0,a.origin,a.moves.map(m=>[m.name,m.w,m.sets??null])]),data.skip,data.delays,data.reasons]
 }
 function unpack(pack){
- const [stamp,revision,entries,skip,delays]=pack
+ const [stamp,revision,entries,skip,delays,reasons]=pack
  if(!Number.isSafeInteger(stamp)||!Number.isSafeInteger(revision)||!Array.isArray(entries)||entries.length>20000||!Array.isArray(skip)||!Array.isArray(delays))throw Error()
  const items=entries.map(([d,name,split,done,origin,ex])=>({id:uid(),d,name,split,done:done===1,origin,note:'',moves:ex.map(([name,w,sets])=>({name,w,sets:Number.isInteger(sets)&&sets>=1&&sets<=99?sets:null,r:''}))}))
- return migrate({items,skip,delays})
+ return migrate({items,skip,delays,reasons})
 }
 function copyTime(t){
  let dt=new Date(t)
@@ -157,7 +161,7 @@ async function loadMirror(id){
  }catch{}finally{clearTimeout(timer)}
 }
 function share(){
- modal('分享训练日历','<p class="notice">这是固定网址。朋友可以查看训练日历、动作、重量和组数，无需口令。</p><p class="muted">实时服务不可用时会读取 GitHub 公开副本，更新可能稍有延迟。无需重新发链接。</p><input readonly aria-label="分享链接" id="shareURL" value="https://fiffy-lin.github.io/fitness/">'+action('复制网址','copyShare()','lime wide')+(navigator.share?action('系统分享','systemShare()','square wide'):'')+'<p id="shareMsg" role="status"></p>')
+ modal('分享训练日历','<p class="notice">这是固定网址。朋友可以查看训练日历、跳过原因、动作、重量和组数，无需口令。</p><p class="muted">实时服务不可用时会读取 GitHub 公开副本，更新可能稍有延迟。无需重新发链接。</p><input readonly aria-label="分享链接" id="shareURL" value="https://fiffy-lin.github.io/fitness/">'+action('复制网址','copyShare()','lime wide')+(navigator.share?action('系统分享','systemShare()','square wide'):'')+'<p id="shareMsg" role="status"></p>')
 }
 async function copyShare(){
  let field=$('#shareURL')
@@ -225,7 +229,7 @@ function unlock(d='',id=''){
    clearTimeout(expiry);expiry=setTimeout(lock,11*3600000)
    setData(result)
    let a=get(id)||rows.find(a=>a.d===d)
-   if(a)view(a.id)
+   if(d&&db.delays.includes(d))day(d);else if(a)view(a.id)
   }catch(err){
    if(pin!==$('#pin'))return
    $('#error').textContent=err.message==='429'?'尝试次数过多，请 10 分钟后再试':err.message==='401'?'口令错误，请重试':'暂时无法连接，请重试'
@@ -358,6 +362,7 @@ function calendar(){
  const count=rows.filter(a=>a.done&&a.d>=start&&a.d<=end).length
  const cells=Array.from({length},(_,i)=>{
   const d=shift(start,i),list=rows.filter(a=>a.d===d),a=list[0],pause=db.delays.includes(d)
+  if(weekly)return weekRow(d,list,pause)
   const label=a?esc(a.name.slice(0,2).replace('（',''))+(list.length>1?' +':''):pause?'顺延':d>=today()?'休':'　'
   return action(date(d).getDate()+'<small>'+label+'</small>',"day('"+d+"')",(a?.done?'logged':a?'planned':d<today()?'passed':'')+(d===today()?' now':''),d)
  }).join('')
@@ -365,8 +370,8 @@ function calendar(){
  <div class="row"><h2>训练日历</h2><div class="switch" role="group" aria-label="日历视图">
  <button aria-pressed="${weekly}" onclick="setView(true)">周</button><button aria-pressed="${!weekly}" onclick="setView(false)">月</button></div></div>
  <div class="row periods"><b aria-live="polite">${heading}</b><div class="flex">${action(icon('prev'),'change(-1)','square','上'+unit)}${action('今天','change(0)')}${action(icon('next'),'change(1)','square','下'+unit)}</div></div>
- <div class="month">${[...'一二三四五六日'].map(x=>'<small>'+x+'</small>').join('')}${'<i></i>'.repeat((date(start).getDay()+6)%7)}${cells}</div>
- <small class="legend"><span><i class="dot" style="background:#bcf263"></i>已完成</span><span><i class="dot" style="background:#c4d6ff"></i>计划</span>当${unit}完成 ${count} 次</small></section>`
+ ${weekly?`<div class="weekList">${cells}</div>`:`<div class="month">${[...'一二三四五六日'].map(x=>'<small>'+x+'</small>').join('')}${'<i></i>'.repeat((date(start).getDay()+6)%7)}${cells}</div>`}
+ <small class="legend">${weekly?`该周完成 ${count} 次`:`<span><i class="dot" style="background:#bcf263"></i>已完成</span><span><i class="dot" style="background:#c4d6ff"></i>计划</span>当月完成 ${count} 次`}</small></section>`
 }
 function setView(value){weekly=value;render()}
 function change(n){
@@ -393,7 +398,7 @@ function render(){
  let hero=`<section class="hero"><b class="tag">●　${a?.d===now?'今日训练':'下次训练 · '+(a?.d.slice(5)||'待定')}</b><h2>${esc(titleFor(a)||'休息日')}</h2><div class="flex">${icon(0)} 力量训练</div>${a?action(a.d===now?(access?'记录训练':'查看训练'):'查看计划',openRow(a),'lime'):''}</section>`
  let counts=`<section class="card numbers"><div class="row"><h2>训练次数</h2>${action('全部记录 ›','go(2)','muted')}</div><div class="totals">${totals.map((n,i)=>'<div><small>'+['本周','本月','累计'][i]+'</small><b>'+n+'</b></div>').join('')}</div>${access?action('＋ 补记训练','extra()','square wide'):action('查看训练日历','go(1)','square wide')}</section>`
  let side=`<section class="card"><div class="row"><h2>${page?'接下来':'最近训练'}</h2>${action(page?'未来 30 天 ›':'全部 ›',page?'upcoming()':'go(2)','muted')}</div>${(page?next:done).slice(0,5).map(item).join('')||'<p class="empty">暂无训练记录</p>'}${!done.length?action('导入训练记录','settings()','square wide'):''}</section>`
- $('main').innerHTML=`<div class="intro row"><div><h1>${['训练概览','训练计划','训练记录'][page]}</h1><p class="muted">${t.getFullYear()}年${t.getMonth()+1}月${t.getDate()}日　星期${week[t.getDay()]}</p></div><div class="syncbox"><button id="cloudState" onclick="refresh()">${access?'已解锁 · 已同步':showingCopy?(shareSource==='GitHub'?'只读 · GitHub':'只读 · 副本'):'只读 · 已同步'}</button><div class="sharebar">${access?action('数据设置','settings()','muted'):''}${action('分享日历','share()','sharebutton')}</div></div></div>${showingCopy?'<div class="readcopy">'+shareSource+' · '+copyTime(fallback[0])+'<br>当前显示公开副本，页面会自动检查更新。</div>':''}`+(page===2?'<section class="card">'+(done.map((x,i)=>(!i||done[i-1].d.slice(0,7)!==x.d.slice(0,7)?'<h3 style="padding:15px 0">'+x.d.slice(0,7)+'</h3>':'')+item(x)).join('')||'<p class="empty">暂无训练记录</p>')+'</section>':`<div class="cycle"><div><b>三分化</b>　背 · 胸 · 休 · 腿 · 休</div>${action('未来 30 天 ›','upcoming()','square')}</div><div class="grid">${page?'':hero+counts}${calendar()+side}</div>`)+ '<footer>云端同步 · 备注仅解锁后可见</footer>'
+ $('main').innerHTML=`<div class="intro row"><div><h1>${['训练概览','训练计划','训练记录'][page]}</h1><p class="muted">${t.getFullYear()}年${t.getMonth()+1}月${t.getDate()}日　星期${week[t.getDay()]}</p></div><div class="syncbox"><button id="cloudState" onclick="refresh()">${access?'已解锁 · 已同步':showingCopy?(shareSource==='GitHub'?'只读 · GitHub':'只读 · 副本'):'只读 · 已同步'}</button><div class="sharebar">${access?action('数据设置','settings()','muted'):''}${action('分享日历','share()','sharebutton')}</div></div></div>${showingCopy?'<div class="readcopy">'+shareSource+' · '+copyTime(fallback[0])+'<br>当前显示公开副本，页面会自动检查更新。</div>':''}`+(page===2?'<section class="card">'+(done.map((x,i)=>(!i||done[i-1].d.slice(0,7)!==x.d.slice(0,7)?'<h3 style="padding:15px 0">'+x.d.slice(0,7)+'</h3>':'')+item(x)).join('')||'<p class="empty">暂无训练记录</p>')+'</section>':`<div class="cycle"><div><b>三分化</b>　背 · 胸 · 休 · 腿 · 休</div>${action('未来 30 天 ›','upcoming()','square')}</div><div class="grid">${page?'':hero+counts}${calendar()+side}</div>`)+ '<footer>云端同步 · 跳过原因公开，训练备注仅解锁后可见</footer>'
 }
 function go(i){page=i;change(0);scrollTo(0,0)}
 function modal(title,html){
@@ -403,10 +408,15 @@ function modal(title,html){
  dlg.scrollTop=0
 }
 function day(d){
+ if(db.delays.includes(d)){
+  const reason=db.reasons[d]||''
+  const entries=rows.filter(x=>x.d===d).map(item).join('')
+  return modal(d+' · 已跳过','<p class="notice">后续训练计划已顺延一天。</p>'+(reason?'<p class="skipDetail">'+esc(reason)+'</p>':'')+entries+(access?action(reason?'修改跳过原因':'补写跳过原因',"reasonPanel('"+d+"',true)",'lime wide')+action(d>today()?'添加计划':'补记训练',"extra('"+d+"')",'square wide'):action('解锁编辑',"unlock('"+d+"')",'square wide')))
+ }
  let list=rows.filter(a=>a.d===d)
  if(list.length===1)return view(list[0].id)
  if(!access)return modal(d,list.map(item).join('')||'<p>休息日</p>')
- modal(d,list.map(item).join('')+(db.delays.includes(d)?'<p>已跳过，后续计划已顺延。</p>':'')+action(d>today()?'添加计划':'补记训练',"create('"+d+"')",'lime wide'))
+ modal(d,list.map(item).join('')+action(d>today()?'添加计划':'补记训练',"create('"+d+"')",'lime wide'))
 }
 function upcoming(){
  modal('未来 30 天',Array.from({length:30},(_,i)=>{
@@ -414,13 +424,52 @@ function upcoming(){
  return '<div class="dayline"><small>'+d.slice(5).replace('-','/')+'　周'+week[date(d).getDay()]+'</small>'+(list.length?list.map(a=>action(esc(titleFor(a))+'　›',openRow(a),'')).join(''):'<small>'+(db.delays.includes(d)?'顺延休息':'休息')+'</small>')+'</div>'
  }).join(''))
 }
+function weekName(a){
+ if(a.name==='腿'&&!a.moves.length)return '腿臀 + 腹'
+ return plans[a.split]?.title||a.name
+}
+function weekRow(d,list,paused){
+ const stamp='<span class="weekStamp"><span>'+(d===today()?'今天':'周'+week[date(d).getDay()])+'</span><strong>'+d.slice(5).replace('-','/')+'</strong></span>'
+ const reason=db.reasons[d]||''
+ let content=list.map(a=>{
+  const detail=a.moves.length?a.moves.length+' 个动作 · '+totalSets(a.moves):a.done?'仅打卡':''
+  const status=a.done?'已完成':a.d<today()?'未完成':'待训练'
+  return '<span class="weekLine"><span class="weekText"><b>'+esc(weekName(a))+'</b>'+(detail?'<small>'+detail+'</small>':'')+'</span><span class="pill '+(a.done?'done':'queued')+'">'+status+'</span></span>'
+ }).join('')
+ if(paused){
+  content+='<span class="weekLine"><span class="weekText"><b>已跳过</b>'+(reason?'<small class="skipNote">'+esc(reason)+'</small>':'<small>后续计划已顺延</small>')+'</span><span class="pill deferred">顺延 1 天</span></span>'
+ }
+ if(!content)content='<span class="weekRest">休息日</span>'
+ return action(stamp+'<span class="weekBody">'+content+'</span>',"day('"+d+"')",'weekDay'+(d===today()?' currentDay':'')+(paused?' skippedDay':''),d)
+}
+function reasonPanel(d,editing=false){
+ if(!access)return unlock()
+ const original=editing?db.reasons[d]||'':''
+ const title=editing?'修改跳过原因':'跳过训练'
+ const message=editing?'仅修改原因，训练日期保持不变。':d+' 的训练及后续计划将顺延一天。'
+ modal(title,'<p class="notice">'+message+'</p><label>跳过原因（选填）<textarea rows="3" id="reason" maxlength="200" placeholder="例如，加班、出差或需要休息">'+esc(original)+'</textarea></label><small>原因将对所有访客公开，并保留在 GitHub 提交历史中。请勿填写私人信息。</small><button class="wide lime" type="submit">'+(editing?'保存原因':'确认跳过并顺延')+'</button>'+action('取消',editing?"day('"+d+"')":'editor(draft)','wide square'))
+ form.onsubmit=e=>{
+  e.preventDefault()
+  if(!access||saving)return
+  const reason=$('#reason').value.trim()
+  if(!editing){
+   if(db.delays.includes(d))return
+   for(let a of db.items)if(!a.done){if(a.d>=d)a.d=shift(a.d,1);if(a.origin&&a.origin>=d)a.origin=shift(a.origin,1)}
+   db.reasons=Object.fromEntries(Object.entries(db.reasons).map(([day,note])=>[day>=d?shift(day,1):day,note]))
+   for(let arr of [db.skip,db.delays])for(let i=0;i<arr.length;i++)if(arr[i]>=d)arr[i]=shift(arr[i],1)
+   db.delays.push(d)
+  }
+  if(reason)db.reasons[d]=reason
+  else delete db.reasons[d]
+  focusDate=d
+  commit()
+ }
+}
 function delayPlan(){
- let d=draft.d
- if(!confirm('跳过 '+d+' 的训练？这次和所有后续计划将一起顺延一天。'))return
- for(let a of db.items)if(!a.done){if(a.d>=d)a.d=shift(a.d,1);if(a.origin&&a.origin>=d)a.origin=shift(a.origin,1)}
- for(let arr of [db.skip,db.delays])for(let i=0;i<arr.length;i++)if(arr[i]>=d)arr[i]=shift(arr[i],1)
- db.delays.push(d)
- commit()
+ if(!access||draft.done||draft.d<today())return
+ draft.moves=selected()
+ draft.note=$('#remarks').value
+ reasonPanel(draft.d)
 }
 function create(d=today()){
  let a=rows.find(a=>!a.done&&a.d===d)
