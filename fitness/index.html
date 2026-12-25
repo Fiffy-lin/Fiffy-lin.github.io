@@ -36,9 +36,8 @@ const plans={
   group('肱二头','哑铃弯举|杠铃弯举|集中弯举|器械弯举|牧师椅弯举',/弯举|牧师椅/)
  ]},
  1:{title:'胸 + 肩前中束 + 肱三头',groups:[
+  group('胸 · 上胸','杠铃卧推（上斜推）|哑铃卧推（上斜推）|史密斯卧推（上斜推）|器械推胸（上斜推）|龙门架夹胸（上斜夹）',/上斜/,'4','优先练，选 1 个上斜动作'),
   group('胸 · 中胸','杠铃卧推|哑铃卧推|史密斯卧推|器械推胸|蝴蝶机夹胸|龙门架夹胸（水平夹）',/^(?!.*[上下]斜).*(卧推|推胸|夹胸)/,'10','水平推或水平夹，选 2–3 个动作，组数合计'),
-  group('胸 · 下胸','龙门架夹胸（完全下夹）|龙门架夹胸（下斜夹）|器械推胸（下斜推）|杠铃卧推（下斜推）|哑铃卧推（下斜推）|史密斯卧推（下斜推）|双杠臂屈伸（上身前趴 30–60°）',/下斜|完全下夹|双杠/,'4','新手偶尔加做，选 1 个动作'),
-  group('胸 · 上胸','杠铃卧推（上斜推）|哑铃卧推（上斜推）|史密斯卧推（上斜推）|器械推胸（上斜推）|龙门架夹胸（上斜夹）',/上斜/,'4','新手偶尔加做，选 1 个动作'),
   group('肩前束','器械推举|哑铃推举|史密斯推举|杠铃前平举|哑铃片前平举',/前平举|推举/,'5','选 1 个动作'),
   group('肩中束','哑铃侧平举|龙门架侧平举|杠铃提拉',/侧平举|提拉/,'5','选 1 个动作'),
   group('肱三头','龙门架直杆下压|龙门架绳索臂屈伸|哑铃颈后臂屈伸|杠铃仰卧臂屈伸|杠铃窄距卧推|哑铃窄距卧推|史密斯窄距卧推',/下压|臂屈伸|窄距/,'5','选 1 个动作')
@@ -301,23 +300,20 @@ function totalSets(moves){
 function logsBefore(a){
  return db.items.filter(x=>x.done&&x.id!==a.id&&x.d<a.d&&x.moves.length).sort((l,r)=>r.d.localeCompare(l.d))
 }
+function isPaused(split,name){
+ return split===1&&/下胸|下斜|完全下夹|双杠臂屈伸/.test(name)
+}
 function detail(a){
- const history=logsBefore(a)
- const prev=history.find(x=>x.split===a.split)
- const prior=new Map()
- for(const session of history)for(const m of session.moves)if(!prior.has(m.name))prior.set(m.name,{...m,d:session.d})
+ const prev=a.done?null:logsBefore(a).find(x=>x.split===a.split)
  function line(m,picked){
-  const last=prior.get(m.name)
-  const hint=last?'<small class="prior">'+last.d+' · '+daysAgo(last.d,a.d)+' · '+esc(metrics(last))+'</small>':''
-  return '<div class="exercise"><div class="row"><b>'+esc(m.name)+'</b><span>'+esc(picked?metrics(m):'可选')+'</span></div>'+hint+'</div>'
+  return '<div class="exercise"><div class="row"><b>'+esc(m.name)+'</b><span>'+esc(picked?metrics(m):'可选')+'</span></div></div>'
  }
  let body=!a.done&&[3,8].includes(a.split)?'<p class="guide">本轮优先练'+(a.split===3?'股四头肌':'腘绳肌')+'和兼练动作，其他部位可按需选择。</p>':''
  if(a.done){
   body=sections(a.split,a.moves,m=>line(m,true))||'<p class="muted">暂无动作明细</p>'
  }else{
   const planned=new Map(a.moves.map(x=>[x.name,x]))
-  const names=[...new Set([...planned.keys(),...(prev?.moves||[]).map(x=>x.name),...(basics[a.split]||[])])]
-  if(prev)body+='<p class="notice">上次同部位 · '+prev.d+' · '+daysAgo(prev.d,a.d)+'</p>'
+  const names=[...new Set([...planned.keys(),...(prev?.moves||[]).filter(x=>!isPaused(a.split,x.name)).map(x=>x.name),...(basics[a.split]||[])])]
   body+=sections(a.split,names.map(name=>planned.get(name)||{name}),m=>line(m,planned.has(m.name)))||'<p class="muted">暂无动作明细</p>'
  }
  modal(esc(titleFor(a)),'<p class="muted">'+a.d+' · '+(a.done?'已完成':'计划')+(a.moves.length?' · '+totalSets(a.moves):'')+'</p>'+body+action('解锁编辑',"unlock('"+a.d+"','"+a.id+"')",'lime wide'))
@@ -352,7 +348,7 @@ const action=(s,fn,cls='square',label='')=>`<button type="button" class="${cls}"
 const get=id=>rows.find(a=>a.id===id)
 const openRow=a=>"view('"+a.id+"')"
 function item(a){
- return action(`<span class="date"><small>周${week[date(a.d).getDay()]}</small><b>${a.d.slice(5).replace('-','/')}</b></span><span class="ico" style="background:${colors[({0:0,1:1,3:2,8:3})[a.split]??0]}">${icon(0)}</span><span class="grow"><b>${esc(titleFor(a))}</b><small>${a.moves.length?a.moves.length+' 个动作 · '+totalSets(a.moves):a.done?'仅打卡':'查看上次训练'}</small></span><span class="pill ${a.done?'done':''}">${a.done?'已完成':'待训练'}</span>${icon('next')}`,openRow(a),'item')
+ return action(`<span class="date"><small>周${week[date(a.d).getDay()]}</small><b>${a.d.slice(5).replace('-','/')}</b></span><span class="ico" style="background:${colors[({0:0,1:1,3:2,8:3})[a.split]??0]}">${icon(0)}</span><span class="grow"><b>${esc(titleFor(a))}</b><small>${a.moves.length?a.moves.length+' 个动作 · '+totalSets(a.moves):a.done?'仅打卡':'查看训练计划'}</small></span><span class="pill ${a.done?'done':''}">${a.done?'已完成':'待训练'}</span>${icon('next')}`,openRow(a),'item')
 }
 function calendar(){
  const start=weekly?monday(focusDate):focusDate.slice(0,7)+'-01'
@@ -467,21 +463,21 @@ function displayChoices(){
  let d=$('#when').value
  $('#plan').style.display=d>=today()&&!draft.done?'':'none'
  $('#log').style.display=d<=today()?'':'none'
- let logs=db.items.filter(a=>a.done&&a.id!==draft.id&&a.d<d&&a.moves.length&&a.split===draft.split).sort((a,b)=>b.d.localeCompare(a.d))
+ const planning=!draft.done&&d>=today()
+ const history=planning?logsBefore({...draft,d}):[]
+ const logs=history.filter(a=>a.split===draft.split)
  let last=logs[0],catalog=new Map()
- let leg=[3,8].includes(draft.split)?db.items.filter(a=>a.done&&a.id!==draft.id&&a.d<d&&a.moves.length&&[3,8].includes(a.split)).sort((a,b)=>b.d.localeCompare(a.d))[0]:null
+ let leg=[3,8].includes(draft.split)?history.find(a=>[3,8].includes(a.split)):null
  let other=leg&&leg!==last?'<details><summary>上个腿日 · '+leg.d+' · '+daysAgo(leg.d,d)+' '+esc(leg.name)+'</summary>'+leg.moves.map(m=>'<p>'+esc(m.name+'　'+m.w+' · '+setLabel(m)+' '+m.r)+'</p>').join('')+'</details>':''
  function put(m,on=false){
   if(!catalog.has(m.name))catalog.set(m.name,{...m,on,history:[]})
  }
  draft.moves.forEach(m=>put(m,true))
  for(let a of logs)for(let m of a.moves){
-  put({...m,sets:null,r:''})
-  catalog.get(m.name).history.push({...m,d:a.d})
+  if(!isPaused(draft.split,m.name))put({name:m.name,w:'',sets:null,r:''})
  }
  for(let name of basics[draft.split]||[])put({name,w:'',r:''})
  options=[...catalog.values()]
- const history=logsBefore({...draft,d})
  for(let x of options){
   x.history=history.flatMap(a=>a.moves.filter(m=>m.name===x.name).map(m=>({...m,d:a.d})))
   if(!x.on&&x.history.length)x.w=x.history[0].w
@@ -581,3 +577,4 @@ setInterval(()=>{if(!document.hidden)refresh()},60000)
 $('main').innerHTML='<p class="intro muted">正在读取训练记录…</p>'
 startPublic()
 </script></html>
+
