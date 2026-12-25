@@ -3,6 +3,12 @@ layout: page
 description: "「离开世界之前 一切都是过程」"
 ---
 
+{% if paginator.page == 1 or paginator.page == nil %}
+<a href="/fitness/" style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 20px;margin:8px 0 26px;background:#1b211a;border-radius:14px;color:white;text-decoration:none;">
+  <span style="font-size:18px;font-weight:700"><i style="color:#bcff47;font-weight:900;margin-right:12px">PACE</i>训练日历</span>
+  <span style="color:#ddf5bc;font-size:14px">查看训练记录 ›</span>
+</a>
+{% endif %}
 {% for post in paginator.posts %}
 <div class="post-preview">
     <a href="{{ post.url | prepend: site.baseurl }}">
