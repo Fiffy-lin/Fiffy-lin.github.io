@@ -7,6 +7,8 @@
 dialog{width:min(540px,96%);max-height:94dvh;overflow:auto;overscroll-behavior:contain}form>.row:first-child{position:sticky;top:-25px;background:white;z-index:2;padding:12px 0;margin-top:-12px;margin-bottom:4px}.choice{border:1px solid #e4e8df;padding:13px;margin:9px 0;border-radius:14px;overflow-wrap:anywhere}.choice:has(:checked){border-color:#93bf48;background:#f7fce9}.choice input[type=checkbox]{width:21px;height:21px;accent-color:#365910;margin:0;flex-shrink:0}.choice small{display:block;line-height:1.5;margin:6px 0 0 32px}.choice input:not([type=checkbox]){margin-bottom:0;background:white}.choice label{cursor:pointer}.choice .fields{margin-top:12px}.choice:not(:has(:checked)) .fields{display:none}.sticky{position:sticky;bottom:-25px;background:white;padding:8px 0 14px}.choice .flex{gap:10px}.chip{font-size:13px;background:#e8efdc;padding:7px 11px;overflow-wrap:anywhere}.chooser{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.dayline small{flex-shrink:0}.compact{padding:13px}.cycle{flex-wrap:wrap}.row h2{overflow-wrap:anywhere}summary{padding:10px 0}.item .date{width:54px}.link{color:#416811}.item .date b{font-size:16px}.notice{padding:12px;background:#f1f5ed;border-radius:12px;font-size:14px}
 @media(max-width:790px){.numbers{height:auto;gap:14px}.totals b{font-size:28px}.numbers>.row:first-child{margin:0}.month{gap:4px}.month button{padding:8px 0}.month button small{font-size:11px}.card{min-width:0}.grid{grid-template-columns:minmax(0,1fr)}dialog{padding:16px}form>.row:first-child{top:-16px}.sticky{bottom:-16px}.hero{height:195px}.intro{margin:15px 0}.cycle{margin-bottom:12px}.hero h2{margin:10px 0}.numbers h2{font-size:16px}.item .date{width:45px}.item .date b{font-size:14px}.card .row{gap:4px}.month button{font-size:14px}}
 .syncbox{display:flex;flex-direction:column;align-items:end}.syncbox button{font-size:13px;padding:7px 9px}#cloudState{background:#e5f4d4;color:#37531d}#pin{font-size:20px;text-align:center;letter-spacing:.25em}#error{color:#b12a1b;text-align:center}.exercise span{max-width:55%;text-align:right}body{font-size:16px}#settings{font-size:14px}.intro{gap:4px}
+.switch{display:flex;background:#f1f3ef;padding:3px;border-radius:12px}.switch button{min-width:54px;padding:7px 14px;color:#656b60;border-radius:9px}.switch [aria-pressed=true]{background:#191c18;color:#c2fd50}.periods{margin-bottom:8px;font-size:15px;font-variant-numeric:tabular-nums}.periods .flex{gap:5px}.cal .legend{justify-content:flex-start}.cal{min-width:0}
+@media(max-width:520px){.periods{font-size:13px;flex-wrap:wrap}.periods .flex{gap:2px}.periods button{padding:7px}.periods b{letter-spacing:-.3px}.cal .legend{gap:10px;font-size:13px}}
 </style><header><div class="wrap"><div class="brand"><span class="mark"><svg viewBox="0 0 32 32"><path d="M2 25 14 7h6L8 25zm10 0L24 7h6L18 25z"/></svg></span>PACE</div><nav></nav><div class="flex"><button id="settings" aria-label="数据与设置"></button><button class="dark" id="add">解锁编辑</button></div></div></header><main></main><dialog><form></form></dialog>
 <script>
 const $=s=>document.querySelector(s),dlg=$('dialog'),form=$('form'),icons={
@@ -16,7 +18,7 @@ const types=['力量','有氧','拉伸','其他'],colors=['#e4f9be','#dfeaff','#
 const anchor='2026-12-25',parts={0:'背',1:'胸',3:'腿（股四）',8:'腿（腘绳）'}
 const basics={0:['高位下拉','坐姿划船','剪刀下拉','绳索面拉','二头弯举'],1:['杠铃卧推','器械推胸','蝴蝶机夹胸','哑铃侧平举'],3:['杠铃深蹲','哈克深蹲','倒蹬','坐姿腿屈伸'],8:['RDL','反向哈克','倒蹬','腿弯举']}
 const storeKey='pace-v2',validDate=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&key(date(d))===d
-let page=0,month=today().slice(0,7)+'-01',db,rows=[],draft
+let page=0,weekly=true,focusDate=today(),db,rows=[],draft
 function parse(note){
  return note.split('\n').filter(s=>s.trim()).map(s=>{
   let i=s.search(/\s(?=(?:各|单侧|前两组)?\d)/)
@@ -43,7 +45,7 @@ function migrate(b){
  return {version:2,items,delays:(b.delays||[]).filter(validDate),skip:(b.skip||[]).filter(validDate)}
 }
 const endpoint='https://pace-log-fiffy-26.deluxecarrot128.chatgpt.site/sync'
-let access='',rev=0,reading=0,saving=false,expiry,lastMonth=today().slice(0,7)
+let access='',rev=0,reading=0,saving=false,expiry,lastDay=today()
 db=migrate({items:[]})
 let saved=structuredClone(db)
 async function api(body){
@@ -56,7 +58,7 @@ async function api(body){
 }
 function setData(result){
  db=migrate(result.data);saved=structuredClone(db);rev=result.rev
- if(lastMonth!==today().slice(0,7)){lastMonth=today().slice(0,7);month=lastMonth+'-01'}
+ if(lastDay!==today()){if(focusDate===lastDay)focusDate=today();lastDay=today()}
  render()
 }
 function statusLine(s){
@@ -146,7 +148,7 @@ function detail(a){
 function build(){
  rows=[...db.items]
  let busy=new Set([...db.skip,...db.delays,...rows.map(a=>a.d),...rows.map(a=>a.origin)])
- let end=[shift(today(),45),shift(month,32)].sort().pop()
+ let end=[shift(today(),45),shift(focusDate,32)].sort().pop()
  let count=0,pauses=new Set(db.delays)
  for(let d=anchor;d<=end;d=shift(d,1)){
   if(pauses.has(d))continue
@@ -163,15 +165,35 @@ function item(a){
  return action(`<span class="date"><small>周${week[date(a.d).getDay()]}</small><b>${a.d.slice(5).replace('-','/')}</b></span><span class="ico" style="background:${colors[({0:0,1:1,3:2,8:3})[a.split]??0]}">${icon(0)}</span><span class="grow"><b>${esc(a.name)}</b><small>${a.moves.length?a.moves.length+' 个动作':a.done?'仅打卡':'查看上次训练'}</small></span><span class="pill ${a.done?'done':''}">${a.done?'已完成':'待训练'}</span>${icon('next')}`,openRow(a),'item')
 }
 function calendar(){
- let end=new Date(date(month));end.setMonth(end.getMonth()+1,0)
- let cells=Array.from({length:end.getDate()},(_,i)=>{
- let d=shift(month,i),list=rows.filter(a=>a.d===d),a=list[0],pause=db.delays.includes(d)
- let label=a?esc(a.name.slice(0,2).replace('（',''))+(list.length>1?' +':''):pause?'顺延':d>=today()?'休':'　'
- return action((i+1)+'<small>'+label+'</small>',"day('"+d+"')",(a?.done?'logged':a?'planned':d<today()?'passed':'')+(d===today()?' now':''),d)
+ const start=weekly?monday(focusDate):focusDate.slice(0,7)+'-01'
+ const length=weekly?7:new Date(date(start).getFullYear(),date(start).getMonth()+1,0).getDate()
+ const end=shift(start,length-1),unit=weekly?'周':'月'
+ const heading=weekly?start.replaceAll('-','.')+' – '+(end.slice(0,4)===start.slice(0,4)?end.slice(5):end).replaceAll('-','.'):start.slice(0,7).replace('-',' 年 ')+' 月'
+ const count=rows.filter(a=>a.done&&a.d>=start&&a.d<=end).length
+ const cells=Array.from({length},(_,i)=>{
+  const d=shift(start,i),list=rows.filter(a=>a.d===d),a=list[0],pause=db.delays.includes(d)
+  const label=a?esc(a.name.slice(0,2).replace('（',''))+(list.length>1?' +':''):pause?'顺延':d>=today()?'休':'　'
+  return action(date(d).getDate()+'<small>'+label+'</small>',"day('"+d+"')",(a?.done?'logged':a?'planned':d<today()?'passed':'')+(d===today()?' now':''),d)
  }).join('')
- return `<section class="card"><div class="row"><h2>${month.slice(0,7).replace('-',' 年 ')} 月</h2><div class="flex">${action(icon('prev'),'change(-1)','square','上月')}${action('今天','change(0)')}${action(icon('next'),'change(1)','square','下月')}</div></div><div class="month">${[...'一二三四五六日'].map(x=>'<small>'+x+'</small>').join('')}${'<i></i>'.repeat((date(month).getDay()+6)%7)}${cells}</div><small class="legend"><span><i class="dot" style="background:#bcf263"></i>已完成</span><span><i class="dot" style="background:#c4d6ff"></i>计划</span>当月完成 ${rows.filter(a=>a.done&&a.d.startsWith(month.slice(0,7))).length} 次</small></section>`
+ return `<section class="card cal">
+ <div class="row"><h2>训练日历</h2><div class="switch" role="group" aria-label="日历视图">
+ <button aria-pressed="${weekly}" onclick="setView(true)">周</button><button aria-pressed="${!weekly}" onclick="setView(false)">月</button></div></div>
+ <div class="row periods"><b aria-live="polite">${heading}</b><div class="flex">${action(icon('prev'),'change(-1)','square','上'+unit)}${action('今天','change(0)')}${action(icon('next'),'change(1)','square','下'+unit)}</div></div>
+ <div class="month">${[...'一二三四五六日'].map(x=>'<small>'+x+'</small>').join('')}${'<i></i>'.repeat((date(start).getDay()+6)%7)}${cells}</div>
+ <small class="legend"><span><i class="dot" style="background:#bcf263"></i>已完成</span><span><i class="dot" style="background:#c4d6ff"></i>计划</span>当${unit}完成 ${count} 次</small></section>`
 }
-function change(n){let t=date(month);t.setMonth(t.getMonth()+n);month=n?key(t):today().slice(0,7)+'-01';render()}
+function setView(value){weekly=value;render()}
+function change(n){
+ if(!n)focusDate=today()
+ else if(weekly)focusDate=shift(focusDate,7*n)
+ else{
+  const t=date(focusDate),day=t.getDate()
+  t.setMonth(t.getMonth()+n,1)
+  t.setDate(Math.min(day,new Date(t.getFullYear(),t.getMonth()+1,0).getDate()))
+  focusDate=key(t)
+ }
+ render()
+}
 function render(){
  $('#add').textContent=access?'＋ 记训练':'解锁编辑'
  
@@ -309,7 +331,7 @@ function record(done){
  if(duplicate&&!confirm('这天已有同部位的记录，仍要新增一条吗？'))return
  db.items=db.items.filter(x=>x.id!==a.id)
  db.items.push(a)
- month=d.slice(0,7)+'-01';commit()
+ focusDate=d;commit()
 }
 function removeEntry(){
  if(!confirm('确认删除？其余日期保持不变。'))return
