@@ -15,7 +15,9 @@ dialog{width:min(540px,96%);max-height:94dvh;overflow:auto;overscroll-behavior:c
 .groupCount{text-align:right;display:flex;align-items:end;flex-direction:column;line-height:1.5}.groupCount .actual{font-size:14px;color:#1a3616;font-weight:700}.setEdit{margin:10px 0 6px}.setInput{text-align:center}.prior{display:block;font-size:13px;margin-top:5px;color:#667360}.exercise>.row{flex-wrap:wrap;gap:4px}.muscle .exercise span{max-width:100%}#setSummary{text-align:center;color:#3c5132;font-size:14px;font-weight:600}.choice{scroll-margin-bottom:125px}dialog{scroll-padding-bottom:115px}.choice .fields input{font-size:16px}.choice .fields .chip{margin-bottom:5px}
 .weekList{margin-top:10px}.weekDay{display:flex;width:100%;text-align:left;align-items:center;justify-content:start;gap:17px;padding:13px 8px;border-top:1px solid #e9ece5;border-radius:0}.weekDay:hover{background:#f5f8f0}.weekStamp{flex:none;display:flex;align-items:center;flex-direction:column;gap:3px;width:60px;padding:7px 0;border-radius:12px}.weekStamp span{font-size:13px;color:#747973;font-weight:500}.weekStamp strong{font:700 17px Arial}.currentDay .weekStamp{background:#c4fa58}.currentDay .weekStamp span{color:#273716;font-weight:700}.weekBody{flex:1;min-width:0;display:grid;gap:10px}.weekLine{display:flex;align-items:center;gap:10px;justify-content:space-between}.weekText{display:grid;min-width:0;flex:1;gap:4px;overflow-wrap:anywhere}.weekText b{line-height:1.5;font-size:16px}.weekText small,.weekRest{font-weight:400}.weekRest{color:#81877d;font-size:15px}.queued{background:#e7eeff;color:#385487}.deferred{background:#ffedd5;color:#90500a}.skippedDay .skipNote{color:#7a4c19;white-space:pre-wrap;line-height:1.5}.weekDay .pill{font-size:12px}.weekDay .done{color:#315b17}.skipDetail{white-space:pre-wrap}.weekList+.legend{justify-content:flex-end;margin-top:8px}
 @media(max-width:520px){.weekDay{padding:10px 0;gap:10px}.weekStamp{width:48px}.weekStamp strong{font-size:14px}.weekText b{font-size:14px}.weekText small{font-size:13px}.weekLine{gap:6px}.weekDay .pill{padding:5px 6px}.weekRest{font-size:14px}}
-</style><header><div class="wrap"><div class="brand"><span class="mark"><svg viewBox="0 0 32 32"><path d="M2 25 14 7h6L8 25zm10 0L24 7h6L18 25z"/></svg></span>PACE</div><nav></nav><div class="flex"><button id="settings" aria-label="数据与设置"></button><button class="dark" id="add">解锁编辑</button></div></div></header><main></main><dialog><form></form></dialog>
+button[hidden]{display:none!important}.groupTitle{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px}.groupTitle::-webkit-details-marker{display:none}.groupTitle:after{content:'＋';color:#476827;font-size:18px}.muscle[open]>.groupTitle:after{content:'−'}.groupCount{margin-left:auto}details.muscle{margin:13px 0}.tipsLink{font-weight:600;color:#426218;background:#f0f5e9;font-size:13px;white-space:nowrap;padding:7px 10px;flex:none}.moveLabel{display:flex;align-items:center;gap:8px}.moveLabel label{min-width:0;flex:1}.moveLabel b{overflow-wrap:anywhere}#guide{z-index:6}#guide>.row{position:sticky;top:-25px;background:white;padding:12px 0}.cue{padding:12px 0;border-bottom:1px solid #e8ebe5}.cue b{color:#446826;font-size:14px}.cue p{margin:5px 0 0;line-height:1.6}#guide p.notice{margin:16px 0;line-height:1.6}.orderCard{margin:15px 0;background:#20281f;color:#fff;border-radius:14px;padding:15px 17px;line-height:1.6}.orderCard b{color:#c4fb67}.orderCard p{margin:5px 0}.orderCard small{color:#c6d2c1;font-size:13px}.orderCard ol{margin:4px 0 8px;padding-left:24px;font-size:14px}.orderCard li::marker{color:#bdfe4e}.training,.month button.training{background:#ffedc7;color:#76430b}.sticky #progress{background:#bfff4a}.sticky #log{background:#182217;color:white}.sticky button{padding:12px 5px;font-size:15px}.month .training small{color:#714200}.progressHint{color:#385e12;font-size:13px;text-align:center}.cal .month button.training{font-size:14px}.routineLine{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}.routineLine b{max-width:100%!important}.routineLine .metrics{display:block;font-size:14px;margin-top:4px}.muscle .actual{font-variant-numeric:tabular-nums}.guideLink{font-size:13px;color:#486637}
+@media(max-width:790px){#guide>.row{top:-16px}.sticky .flex{gap:6px}.sticky button{font-size:14px}.sticky:has(#progress:not([hidden])) #plan{max-width:25%}.choice{padding:11px}.choice .moveLabel{gap:5px}}
+</style><header><div class="wrap"><div class="brand"><span class="mark"><svg viewBox="0 0 32 32"><path d="M2 25 14 7h6L8 25zm10 0L24 7h6L18 25z"/></svg></span>PACE</div><nav></nav><div class="flex"><button id="settings" aria-label="数据与设置"></button><button class="dark" id="add">解锁编辑</button></div></div></header><main></main><dialog><form></form></dialog><dialog id="guide"></dialog>
 <script>
 const $=s=>document.querySelector(s),dlg=$('dialog'),form=$('form'),icons={
 next:'M9 5l7 7-7 7',prev:'M15 5l-7 7 7 7',close:'M6 6l12 12M6 18L18 6',edit:'M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',play:'M6 4l13 8-13 8z',settings:'M3 7h5m4 0h9M3 17h10m4 0h4M12 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',0:'M6 4l-2 2 4 4 2-2zM16 14l-2 2 4 4 2-2zM9 9l6 6M3 8l3 3m12 2 3 3M8 3l3 3m2 12 3 3',1:'M2 12h5l3-9 4 18 3-9h5',2:'M12 20C3 20 2 14 2 9q8 1 10 11Q14 10 22 9q0 11-10 11zM8 10q0-4 4-8 4 4 4 8',3:'M13 2L4 14h7l-1 8 10-13h-8z'}
@@ -51,6 +53,129 @@ const plans={
 const basics=Object.fromEntries(Object.entries(plans).map(([split,plan])=>[split,plan.groups.flatMap(g=>g.names)]))
 const storeKey='pace-v2',validDate=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&key(date(d))===d
 let page=0,weekly=true,focusDate=today(),db,rows=[],draft
+const cues=[
+ [/引体向上/,'双手稳握横杆，躯干收紧，双脚离地。','肘向下拉，胸口靠近横杆，缓慢下放。','上拉','蹬腿借力、伸脖子凑高度。','从辅助引体开始，握力不足时及时落地。'],
+ [/直臂下压/,'面对高位滑轮，髋稍后移，肘微屈。','保持肘角度，带动上臂把杆拉向大腿。','下压','屈肘压杆，或靠腰部甩动。','回程只到肋骨不外翻的高度。'],
+ [/下拉/,'固定大腿，双脚踩地，胸口略抬，躯干保持稳定。','肘向下靠近身体两侧，手柄拉向上胸，缓慢还原。','下拉','大幅后仰、用惯性拉过头。','在身前下拉，手柄无需强行碰胸。'],
+ [/开肘/,'拉力线接近胸高，双肩放松，手腕保持平直。','肘向两侧后方移动，拉向上胸，控制回程。','后拉','耸肩或把肘夹向腰侧。','上臂到躯干附近即可，肩前侧不适就缩小幅度。'],
+ [/面拉/,'滑轮调至脸部附近高度，握绳两端，站稳。','绳端向双耳两侧分开，肘向后，控制还原。','拉向面部','后仰借力，肩膀耸向耳朵。','用能稳定分开绳端的重量，避免绳扣撞脸。'],
+ [/反向飞鸟|俯身飞鸟/,'肘保持微屈，手腕中立，双肩远离耳朵。','以上臂向两侧展开，肘角基本不变，再慢慢合拢。','展开','末端突然伸直手肘补行程，或把动作做成划船。','肘角快要变化时就停，减轻重量后再尝试扩大幅度。'],
+ [/单边哑铃划船/,'一手支撑稳固长凳，两髋朝地，脊柱自然伸展。','肘向髋侧拉，慢慢放回，保持肩和髋不转。','提拉','扭腰把哑铃甩起来。','支撑手压稳，先轻重量练两侧。'],
+ [/俯身划船/,'膝微屈，髋向后坐，背部保持自然曲线。','保持躯干角度，沿腹部方向拉起重量，控制回落。','上拉','反复起身借力、弓腰。','下背先累时改用有胸托的器械。'],
+ [/划船/,'双脚踩稳，保持背部自然，手臂向前伸。','肘向后拉，手柄靠近躯干，肩胛随动作自然移动。','后拉','大幅前后摆动、耸肩、手腕内卷。','回程控制住重量，不让配重把腰拉弯。'],
+ [/牧师椅/,'调好座椅，让上臂稳定贴住斜垫。','保持手腕平直，屈肘弯举，慢慢下放。','弯举','上臂抬离垫子，底部突然伸直。','在肘部仍能控制的幅度内练，不靠底部反弹。'],
+ [/腿弯举/,'膝盖对准器械转轴，滚垫放在小腿下段。','保持髋部贴垫，脚跟向臀部方向弯起。','屈膝','抬髋、挺腰或快速甩回。','调整滚垫，避开脚踝关节和跟腱。'],
+ [/弯举/,'躯干稳定，上臂固定，手腕和前臂对齐。','通过屈肘提起重量，缓慢伸肘还原。','弯举','上臂前摆，挺腰甩起重量。','手腕不舒服时调整握法，降低重量。'],
+ [/窄距卧推/,'双脚踩稳，肩背贴凳，双手约肩宽，腕在肘上。','肘靠近身体两侧，降至舒适深度，再向上推。','推起','双手靠得过近、手腕后折。','先设置保护杆或请人保护，勿独自冲击极限。'],
+ [/卧推|推胸/,'双脚稳固，肩背贴垫，腕与前臂对齐。','控制下放，前臂尽量垂直地面或顺着推力线，再平稳推起。','推起','弹胸、肩膀前顶或臀部离凳。','使用杠铃时设置保护杆或请人保护，不勉强做到力竭。'],
+ [/夹胸/,'胸口自然抬起，双肘稍弯，肩膀放松。','保持肘角，用上臂画弧向胸前靠拢，再缓慢展开。','合拢','屈伸手肘把夹胸做成推胸。','展开到胸肌有拉伸感即可，避免肩前侧受压。'],
+ [/推举/,'躯干稳定，肋骨与骨盆对齐，手腕位于肘上方。','沿肩部舒适的路径向上推，让肩胛随手臂上旋。','上推','过度后仰、用腰顶起重量。','头顶动作出现夹痛时停止，调整握法或幅度。'],
+ [/前平举/,'双膝放松，肘略屈，重量置于大腿前方。','沿身体前方向上抬臂，控制放回。','抬起','身体后仰，靠惯性起动。','通常抬至肩高以内即可，避免追求高度。'],
+ [/侧平举/,'上臂略在身体前方，肘微弯，手腕自然。','肘带动上臂向两侧抬，慢慢回落。','抬起','用躯干摆动、手腕刻意内旋。','选择轻重量，在无痛幅度内抬至接近肩高。'],
+ [/杠铃提拉/,'双手舒适宽握，站稳，杠铃靠近身体。','肘向两侧带动杠铃上移，缓慢还原。','提拉','窄握强拉到下巴、过度耸肩。','肘不必超过肩高，出现夹痛就停止。'],
+ [/下压/,'面对滑轮，上臂贴近躯干，手腕中立。','固定上臂伸直手肘，再控制回程。','下压','肩膀前后甩、身体向下压杆。','选能保持肘部稳定的重量，末端不要猛锁肘。'],
+ [/仰卧臂屈伸/,'仰卧，双脚踩稳，上臂朝上，握紧杠铃。','控制屈肘使杠铃缓缓移向头顶后方，再伸肘。','伸肘','上臂大幅摆动、杠铃快速靠近脸部。','轻重量起步，确保器械拿放安全，必要时请人保护。'],
+ [/臂屈伸/,'上臂保持稳定，躯干收紧，双腕平直。','只在舒适范围内屈肘，收紧肱三头肌伸肘。','伸肘','肘部向外散开或腰部过度后仰。','颈后动作先确认肩部能舒适上举；绳索动作先固定滑轮。'],
+ [/腿屈伸/,'膝盖与器械转轴对齐，滚垫放在脚踝上方。','收紧大腿前侧，平稳伸膝，控制下放。','伸膝','踢起配重，臀部离垫。','不猛顶膝关节，膝痛时停止。'],
+ [/反向哈克/,'面向靠垫，双肩对称承托，双脚稳定踩踏板。','屈髋屈膝下蹲，保持背部自然，再用全脚掌推起。','起身','弓腰或脚跟离地。','仅在器械明确支持反向使用时做，先试安全挡位。'],
+ [/哈克|倒蹬|腿举/,'背和臀贴紧靠垫，双脚踏稳，膝盖对准脚尖方向。','缓慢屈膝，保持骨盆稳定，再用全脚掌推开踏板。','推起','下放过深让臀部卷起，顶端猛锁膝。','先设置安全限位，脚跟和臀部保持稳定。'],
+ [/箭步蹲/,'双脚前后错开，左右留出髋宽，前脚踩实。','屈膝下沉，再由前脚稳稳蹬地站起。','起身','双脚踩成一直线、前膝向内塌。','先徒手找平衡，必要时扶稳固支撑。'],
+ [/深蹲/,'全脚掌踩稳，脚尖自然外展，躯干收紧。','髋膝一起弯曲，膝盖顺着脚尖方向，蹬地起身。','站起','膝内扣、脚跟抬起、腰背失去稳定。','先设置合适的保护杆或限位，深度以能稳住为准。'],
+ [/罗马尼亚|RDL/i,'站立持重，膝略弯，肩背稳定，重量贴近腿。','髋向后推，大腿后侧有拉伸感后伸髋站起。','伸髋','为了下得更低而弓背，或屈膝过多做成深蹲。','不要求触地，脊柱自然位置即将改变时结束下放。'],
+ [/硬拉/,'杠铃位于脚中部上方，屈髋屈膝握杠，腹部收紧。','先拉紧杠铃，脚蹬地，髋肩协调上升，贴腿还原。','起身','起杠猛拽，杠离腿过远，站起后腰向后折。','先用轻重量掌握起始姿势，每次落地重新准备。'],
+ [/臀冲|臀推/,'上背稳定支撑，双脚踩实，顶端小腿接近垂直。','收紧臀部向上伸髋，躯干与大腿约成直线，慢慢回落。','抬髋','抬得过高，用腰椎过伸代替伸髋。','确保长凳固定，杠铃接触处使用护垫。'],
+ [/举腿/,'在稳固横杆上握牢，身体停止摆动后开始。','先屈膝向上，再轻轻卷起骨盆，缓慢落下。','抬腿','用身体摆动甩腿，回程腰部过度伸展。','握力下降时及时结束，可先练屈膝版本。'],
+ [/卷腹/,'仰卧屈膝，双脚平放，颈部自然。','肋骨向骨盆靠拢，肩胛稍离地，再慢慢放下。','卷起','用手拉脖子或借惯性坐起。','小幅度控制即可，颈部不适时调整姿势。']
+]
+function instruction(name){
+ const found=cues.find(c=>c[0].test(name))
+ if(!found)return null
+ let [,posture,force,breath,error,care]=found
+ if(/上斜/.test(name))posture+=(/夹胸/.test(name)?'从低位向上胸前方合拢。':'使用上斜凳或上斜推胸轨迹，避免凳面过陡。')
+ if(/蝴蝶机反向|胸托|蝴蝶机夹胸/.test(name))posture+='调好座椅，使手柄接近肩高，躯干贴稳靠垫。'
+ if(/俯身飞鸟/.test(name))posture+='屈髋俯身，背部保持自然。'
+ if(/史密斯/.test(name))care+='空杆确认固定轨迹与站位合适，设置安全钩。'
+ if(/哑铃卧推/.test(name))care='选择能安全拿放的重量，起落哑铃时有人协助更稳妥。'
+ if(/高位下拉|剪刀下拉|器械下拉/.test(name))breath='拉下'
+ return [posture,force,breath+'时呼气，还原时吸气；保持呼吸顺畅。',error,care]
+}
+function tipsButton(name){
+ return '<button type="button" class="tipsLink" data-move="'+esc(name)+'" onclick="showGuide(this.dataset.move)" aria-label="'+esc(name)+'动作要点">要点</button>'
+}
+function showGuide(name){
+ const guide=$('#guide'),tips=instruction(name)
+ guide.innerHTML='<div class="row"><h2>'+esc(name)+'</h2>'+action(icon('close'),"document.getElementById(\'guide\').close()",'square','关闭要点')+'</div>'+(tips?tips.map((s,i)=>'<div class="cue"><b>'+['准备姿势','发力与轨迹','呼吸','易错点','注意事项'][i]+'</b><p>'+esc(s)+'</p></div>').join(''):'<p>此自定义动作暂无专属说明，请先向教练确认动作和器械设置。</p>')+'<p class="notice">先用轻重量熟悉动作。出现疼痛、头晕或明显不适时停止训练。</p><small>参考 <a href="https://www.acefitness.org/resources/everyone/exercise-library/" target="_blank" rel="noopener">ACE 动作库</a> · <a href="https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/weight-training/art-20045842" target="_blank" rel="noopener">Mayo Clinic</a></small>'
+ guide.showModal();guide.scrollTop=0
+}
+function jumpToGroup(i){
+ const group=$('#muscle'+i)
+ group.open=true;group.scrollIntoView({block:'start'})
+}
+function orderCard(split,moves){
+ const templates={
+  0:['下拉','划船','肩后束','肱二头'],
+  1:['上斜推','水平推','夹胸','肩前束','肩中束','肱三头'],
+  3:['深蹲','腿臀兼练','腿屈伸','腹部'],
+  8:['硬拉','腿臀兼练','腿弯举','腹部']
+ }
+ const rank=name=>{
+  if([3,8].includes(split)){
+   if(/卷腹|举腿/.test(name))return 95
+   if(/腿屈伸|腿弯举/.test(name))return 70
+   if(/哈克|倒蹬|箭步|史密斯深蹲/.test(name))return 30
+   if(/臀冲|臀推/.test(name))return 40
+   if(/硬拉|RDL/i.test(name))return split===8?0:15
+   if(/深蹲/.test(name))return split===3?0:15
+  }
+  if(split===1&&/夹胸/.test(name))return 25
+  if(split===0&&/直臂/.test(name))return 18
+  const n=plans[split]?.groups.findIndex(g=>g.part===groupOf(name,split))??-1
+  return n<0?90:n*10+(split===1&&n>=2?10:0)
+ }
+ const order=moves.slice().sort((a,b)=>rank(a.name)-rank(b.name)).map(m=>m.name)
+ const standard=templates[split]||[]
+ if(!standard.length&&!order.length)return ''
+ return '<div class="orderCard"><b>推荐训练顺序</b><p>'+standard.map(esc).join(' → ')+'</p>'+(order.length?'<small>已选动作顺序</small><ol>'+order.map(name=>'<li>'+esc(name)+'</li>').join('')+'</ol>':'')+'<small>先热身，再练重点动作。只做当天选中的项目。</small></div>'
+}
+function restInfo(d){
+ const next=rows.find(x=>x.d>d&&!x.done)
+ const text=next?'<p class="notice">下一次训练 · '+next.d+'<br>'+esc(titleFor(next))+'</p>':''
+ const actions=access?action('跳过休息日，后续提前一天',"advanceDay('"+d+"')",'lime wide')+action('单独添加训练',"extra('"+d+"')",'square wide'):action('解锁并调整计划',"unlock('"+d+"')",'lime wide')
+ modal(d+' · 休息日',text+actions)
+}
+function advanceDay(d){
+ if(!access||saving||d<today()||db.delays.includes(d)||rows.some(x=>x.d===d))return
+ const next=rows.find(a=>a.d>d&&!a.done)
+ if(!confirm('跳过 '+d+' 的休息日？'+(next?'\n'+titleFor(next)+' 将提前到 '+shift(next.d,-1)+'。':'')+'\n后续计划整体提前一天，已完成记录不变。'))return
+ const earlier=v=>v>d?shift(v,-1):v
+ for(const a of db.items)if(!a.done&&!a.active){
+  a.d=earlier(a.d)
+  if(a.origin)a.origin=earlier(a.origin)
+ }
+ db.reasons=Object.fromEntries(Object.entries(db.reasons).map(([day,note])=>[earlier(day),note]))
+ db.delays=db.delays.map(earlier)
+ db.skip=db.skip.filter(day=>day!==d).map(earlier)
+ db.advances=db.advances.map(earlier)
+ db.advances.push(d)
+ focusDate=d
+ commit()
+}
+function editButtons(){
+ const d=$('#when').value
+ const active=!!draft.active
+ $('#plan').textContent=d>today()?'保存计划':'存计划'
+ $('#plan').hidden=draft.done||active||d<today()
+ $('#progress').hidden=d>today()||draft.done||(!active&&d<today())
+ $('#log').hidden=d>today()
+ $('#log').textContent=draft.done?'保存修改':d<today()&&!active?'保存补记':'完成训练'
+ $('#reopen').hidden=!draft.done||d!==today()
+}
+async function resumeToday(){
+ if(!access||draft.d!==today()||!draft.done)return
+ if(!confirm('将今天的记录改回训练中？之前的动作会保留，确认完成后再计入统计。'))return
+ await record(false,true)
+}
+
 function parse(note){
  return note.split('\n').filter(s=>s.trim()).map(s=>{
   let i=s.search(/\s(?=(?:各|单侧|前两组)?\d)/)
@@ -71,12 +196,12 @@ function migrate(b){
   let split=[0,1,3,8].includes(a.split)?a.split:null
   let moves=a.moves??(split!=null?parse(a.note):[])
   if(!Array.isArray(moves)||!moves.every(m=>(m.sets==null||Number.isInteger(m.sets)&&m.sets>=1&&m.sets<=99)&&['name','w','r'].every(k=>typeof m[k]==='string')))throw Error()
-  return {id:a.id,d:a.d,split,name:a.name,done:!!a.done,moves,note:a.moves||split==null?a.note:'',origin:validDate(a.origin)?a.origin:null}
+  return {id:a.id,d:a.d,split,name:a.name,done:!!a.done,active:!!a.active&&!a.done,moves,note:a.moves||split==null?a.note:'',origin:validDate(a.origin)?a.origin:null}
  })
  if(new Set(items.map(x=>x.id)).size!==items.length)throw Error()
  const delays=(b.delays||[]).filter(validDate)
  const reasons=Object.fromEntries(delays.filter(d=>typeof b.reasons?.[d]==='string'&&b.reasons[d].length<=200).map(d=>[d,b.reasons[d]]))
- return {version:2,items,delays,reasons,skip:(b.skip||[]).filter(validDate)}
+ return {version:2,items,delays,reasons,advances:(b.advances||[]).filter(validDate),skip:(b.skip||[]).filter(validDate)}
 }
 const endpoint='https://pace-log-fiffy-26.deluxecarrot128.chatgpt.site/sync'
 let access='',rev=0,reading=0,saving=false,expiry,lastDay=today()
@@ -93,13 +218,13 @@ async function api(body){
 let pendingRefresh=false,fallback=null,showingCopy=false,shareSource=''
 const cacheKey='pace-public-cache-1'
 function packet(data,revision){
- return [Date.now(),revision,data.items.map(a=>[a.d,a.name,a.split,a.done?1:0,a.origin,a.moves.map(m=>[m.name,m.w,m.sets??null])]),data.skip,data.delays,data.reasons]
+ return [Date.now(),revision,data.items.map(a=>[a.d,a.name,a.split,a.done?1:0,a.origin,a.moves.map(m=>[m.name,m.w,m.sets??null]),!!a.active]),data.skip,data.delays,data.reasons,data.advances]
 }
 function unpack(pack){
- const [stamp,revision,entries,skip,delays,reasons]=pack
+ const [stamp,revision,entries,skip,delays,reasons,advances]=pack
  if(!Number.isSafeInteger(stamp)||!Number.isSafeInteger(revision)||!Array.isArray(entries)||entries.length>20000||!Array.isArray(skip)||!Array.isArray(delays))throw Error()
- const items=entries.map(([d,name,split,done,origin,ex])=>({id:uid(),d,name,split,done:done===1,origin,note:'',moves:ex.map(([name,w,sets])=>({name,w,sets:Number.isInteger(sets)&&sets>=1&&sets<=99?sets:null,r:''}))}))
- return migrate({items,skip,delays,reasons})
+ const items=entries.map(([d,name,split,done,origin,ex,active])=>({active:active===true,id:uid(),d,name,split,done:done===1,origin,note:'',moves:ex.map(([name,w,sets])=>({name,w,sets:Number.isInteger(sets)&&sets>=1&&sets<=99?sets:null,r:''}))}))
+ return migrate({items,skip,delays,reasons,advances})
 }
 function copyTime(t){
  let dt=new Date(t)
@@ -229,7 +354,7 @@ function unlock(d='',id=''){
    clearTimeout(expiry);expiry=setTimeout(lock,11*3600000)
    setData(result)
    let a=get(id)||rows.find(a=>a.d===d)
-   if(d&&db.delays.includes(d))day(d);else if(a)view(a.id)
+   if(d&&(db.delays.includes(d)||!a))day(d);else if(a)view(a.id)
   }catch(err){
    if(pin!==$('#pin'))return
    $('#error').textContent=err.message==='429'?'尝试次数过多，请 10 分钟后再试':err.message==='401'?'口令错误，请重试':'暂时无法连接，请重试'
@@ -237,7 +362,7 @@ function unlock(d='',id=''){
   }finally{btn.disabled=false;btn.textContent='解锁'}
  }
 }
-async function commit(){
+async function commit(keep=false){
  if(!access||saving)return false
  saving=true;reading++
  const next=structuredClone(db)
@@ -246,7 +371,7 @@ async function commit(){
  try{
   let result=await api({op:'save',token:access,rev,data:next})
   setData({data:next,rev:result.rev})
-  dlg.close();form.innerHTML=''
+  if(!keep){dlg.close();form.innerHTML=''}
   return true
  }catch(e){
   db=structuredClone(saved)
@@ -256,7 +381,7 @@ async function commit(){
    dlg.close();saving=false;refresh();return false
   }
   statusLine('未保存')
-  alert('未能保存到云端，训练服务和 GitHub 公开副本暂时都无法访问，请稍后重试。。')
+  alert('未能保存到云端，请检查网络并重试。')
   return false
  }finally{saving=false;form.inert=false}
 }
@@ -278,12 +403,12 @@ function sections(split,items,renderItem,editMode=false){
   buckets.get(part).push(i)
  })
  let active=[...groups,{part:'其他动作'}].filter(g=>buckets.has(g.part))
- const jump=items.length>10?'<div class="chooser jumps">'+active.map((g,i)=>action(esc(g.part.replace(/^.* · /,'')),"document.getElementById('muscle"+i+"').scrollIntoView({block:'start'})",'chip')).join('')+'</div>':''
+ const jump=items.length>10?'<div class="chooser jumps">'+active.map((g,i)=>action(esc(g.part.replace(/^.* · /,'')),"jumpToGroup("+i+")",'chip')).join('')+'</div>':''
  return jump+active.map((g,i)=>{
   let indexes=buckets.get(g.part)
   if(!indexes)return ''
   const extra=[3,8].includes(split)&&groups.indexOf(g)>=3
-  return '<section class="muscle" id="muscle'+i+'"><div class="row groupTitle"><b>'+esc(g.part)+(extra?' · 备选':'')+'</b>'+'<div class="groupCount"><small class="actual">'+(editMode?'':totalSets(indexes.map(j=>items[j]).filter(m=>m.w!==undefined)))+'</small>'+(g.sets?'<span>推荐 '+esc(g.sets)+' 组</span>':'')+'</div>'+'</div>'+(g.hint?'<p class="guide">'+esc(g.hint)+'</p>':'')+indexes.map(i=>renderItem(items[i],i)).join('')+'</section>'
+  return '<details open class="muscle" id="muscle'+i+'"><summary class="row groupTitle"><b>'+esc(g.part)+(extra?' · 备选':'')+'</b>'+'<div class="groupCount"><small class="actual">'+(editMode?'':totalSets(indexes.map(j=>items[j]).filter(m=>m.w!==undefined)))+'</small>'+(g.sets?'<span>推荐 '+esc(g.sets)+' 组</span>':'')+'</div>'+'</summary>'+(g.hint?'<p class="guide">'+esc(g.hint)+'</p>':'')+indexes.map(i=>renderItem(items[i],i)).join('')+'</details>'
  }).join('')
 }
 function daysAgo(past,target){
@@ -310,7 +435,7 @@ function isPaused(split,name){
 function detail(a){
  const prev=a.done?null:logsBefore(a).find(x=>x.split===a.split)
  function line(m,picked){
-  return '<div class="exercise"><div class="row"><b>'+esc(m.name)+'</b><span>'+esc(picked?metrics(m):'可选')+'</span></div></div>'
+  return '<div class="exercise routineLine"><div><b>'+esc(m.name)+'</b><span class="metrics">'+esc(picked?metrics(m):'可选')+'</span></div>'+tipsButton(m.name)+'</div>'
  }
  let body=!a.done&&[3,8].includes(a.split)?'<p class="guide">本轮优先练'+(a.split===3?'股四头肌':'腘绳肌')+'和兼练动作，其他部位可按需选择。</p>':''
  if(a.done){
@@ -320,10 +445,11 @@ function detail(a){
   const names=[...new Set([...planned.keys(),...(prev?.moves||[]).filter(x=>!isPaused(a.split,x.name)).map(x=>x.name),...(basics[a.split]||[])])]
   body+=sections(a.split,names.map(name=>planned.get(name)||{name}),m=>line(m,planned.has(m.name)))||'<p class="muted">暂无动作明细</p>'
  }
- modal(esc(titleFor(a)),'<p class="muted">'+a.d+' · '+(a.done?'已完成':'计划')+(a.moves.length?' · '+totalSets(a.moves):'')+'</p>'+body+action('解锁编辑',"unlock('"+a.d+"','"+a.id+"')",'lime wide'))
+ modal(esc(titleFor(a)),'<p class="muted">'+a.d+' · '+(a.done?'已完成':a.active?'训练中':'计划')+(a.moves.length?' · '+totalSets(a.moves):'')+'</p>'+(a.done?'':orderCard(a.split,a.moves))+body+action('解锁编辑',"unlock('"+a.d+"','"+a.id+"')",'lime wide'))
 }
 function updateSetSummary(){
  const moves=selected()
+ if($('#order'))$('#order').innerHTML=draft.done?'':orderCard(draft.split,moves)
  $('#setSummary').textContent=moves.length?moves.length+' 个动作 · '+totalSets(moves):'请选择动作'
  for(let el of document.querySelectorAll('#choices .muscle')){
   const picked=[...el.querySelectorAll('input[type=checkbox]:checked')].map(c=>({sets:Number($('#s'+c.id.slice(1)).value)||null}))
@@ -339,8 +465,11 @@ function build(){
  rows=[...db.items]
  let busy=new Set([...db.skip,...db.delays,...rows.map(a=>a.d),...rows.map(a=>a.origin)])
  let end=[shift(today(),45),shift(focusDate,32)].sort().pop()
+ const ahead=new Map()
+ for(const d of db.advances)ahead.set(d,(ahead.get(d)||0)+1)
  let count=0,pauses=new Set(db.delays)
  for(let d=anchor;d<=end;d=shift(d,1)){
+  count+=ahead.get(d)||0
   if(pauses.has(d))continue
   let split=[0,1,null,3,null,0,1,null,8,null][count++%10]
   if(split==null||busy.has(d)||d<today())continue
@@ -352,7 +481,7 @@ const action=(s,fn,cls='square',label='')=>`<button type="button" class="${cls}"
 const get=id=>rows.find(a=>a.id===id)
 const openRow=a=>"view('"+a.id+"')"
 function item(a){
- return action(`<span class="date"><small>周${week[date(a.d).getDay()]}</small><b>${a.d.slice(5).replace('-','/')}</b></span><span class="ico" style="background:${colors[({0:0,1:1,3:2,8:3})[a.split]??0]}">${icon(0)}</span><span class="grow"><b>${esc(titleFor(a))}</b><small>${a.moves.length?a.moves.length+' 个动作 · '+totalSets(a.moves):a.done?'仅打卡':'查看训练计划'}</small></span><span class="pill ${a.done?'done':''}">${a.done?'已完成':'待训练'}</span>${icon('next')}`,openRow(a),'item')
+ return action(`<span class="date"><small>周${week[date(a.d).getDay()]}</small><b>${a.d.slice(5).replace('-','/')}</b></span><span class="ico" style="background:${colors[({0:0,1:1,3:2,8:3})[a.split]??0]}">${icon(0)}</span><span class="grow"><b>${esc(titleFor(a))}</b><small>${a.moves.length?a.moves.length+' 个动作 · '+totalSets(a.moves):a.done?'仅打卡':'查看训练计划'}</small></span><span class="pill ${a.done?'done':a.active?'training':''}">${a.done?'已完成':a.active?'训练中':'待训练'}</span>${icon('next')}`,openRow(a),'item')
 }
 function calendar(){
  const start=weekly?monday(focusDate):focusDate.slice(0,7)+'-01'
@@ -363,8 +492,8 @@ function calendar(){
  const cells=Array.from({length},(_,i)=>{
   const d=shift(start,i),list=rows.filter(a=>a.d===d),a=list[0],pause=db.delays.includes(d)
   if(weekly)return weekRow(d,list,pause)
-  const label=a?esc(a.name.slice(0,2).replace('（',''))+(list.length>1?' +':''):pause?'顺延':d>=today()?'休':'　'
-  return action(date(d).getDate()+'<small>'+label+'</small>',"day('"+d+"')",(a?.done?'logged':a?'planned':d<today()?'passed':'')+(d===today()?' now':''),d)
+  const label=a?.active?'训练中':a?esc(a.name.slice(0,2).replace('（',''))+(list.length>1?' +':''):pause?'顺延':d>=today()?'休':'　'
+  return action(date(d).getDate()+'<small>'+label+'</small>',"day('"+d+"')",(a?.done?'logged':a?.active?'training':a?'planned':d<today()?'passed':'')+(d===today()?' now':''),d)
  }).join('')
  return `<section class="card cal">
  <div class="row"><h2>训练日历</h2><div class="switch" role="group" aria-label="日历视图">
@@ -392,17 +521,17 @@ function render(){
  $('#settings').innerHTML=access?'锁定':'↻'
 
  build()
- let now=today(),done=rows.filter(a=>a.done).reverse(),next=rows.filter(a=>!a.done&&a.d>=now),a=next[0],t=date(now)
+ let now=today(),done=rows.filter(a=>a.done).reverse(),next=rows.filter(a=>!a.done&&(a.active||a.d>=now)),a=next.find(x=>x.active)||next[0],t=date(now)
  let totals=[done.filter(a=>monday(a.d)===monday(now)).length,done.filter(a=>a.d.slice(0,7)===now.slice(0,7)).length,done.length]
  $('nav').innerHTML=['概览','训练计划','训练记录'].map((n,i)=>action(n,'go('+i+')',page===i?'on':'')).join('')
- let hero=`<section class="hero"><b class="tag">●　${a?.d===now?'今日训练':'下次训练 · '+(a?.d.slice(5)||'待定')}</b><h2>${esc(titleFor(a)||'休息日')}</h2><div class="flex">${icon(0)} 力量训练</div>${a?action(a.d===now?(access?'记录训练':'查看训练'):'查看计划',openRow(a),'lime'):''}</section>`
+ let hero=`<section class="hero"><b class="tag">●　${a?.active?'训练中 · '+a.d.slice(5):a?.d===now?'今日训练':'下次训练 · '+(a?.d.slice(5)||'待定')}</b><h2>${esc(titleFor(a)||'休息日')}</h2><div class="flex">${icon(0)} 力量训练</div>${a?action(a.active?(access?'继续训练':'查看进度'):a.d===now?(access?'记录训练':'查看训练'):'查看计划',openRow(a),'lime'):''}</section>`
  let counts=`<section class="card numbers"><div class="row"><h2>训练次数</h2>${action('全部记录 ›','go(2)','muted')}</div><div class="totals">${totals.map((n,i)=>'<div><small>'+['本周','本月','累计'][i]+'</small><b>'+n+'</b></div>').join('')}</div>${access?action('＋ 补记训练','extra()','square wide'):action('查看训练日历','go(1)','square wide')}</section>`
  let side=`<section class="card"><div class="row"><h2>${page?'接下来':'最近训练'}</h2>${action(page?'未来 30 天 ›':'全部 ›',page?'upcoming()':'go(2)','muted')}</div>${(page?next:done).slice(0,5).map(item).join('')||'<p class="empty">暂无训练记录</p>'}${!done.length?action('导入训练记录','settings()','square wide'):''}</section>`
  $('main').innerHTML=`<div class="intro row"><div><h1>${['训练概览','训练计划','训练记录'][page]}</h1><p class="muted">${t.getFullYear()}年${t.getMonth()+1}月${t.getDate()}日　星期${week[t.getDay()]}</p></div><div class="syncbox"><button id="cloudState" onclick="refresh()">${access?'已解锁 · 已同步':showingCopy?(shareSource==='GitHub'?'只读 · GitHub':'只读 · 副本'):'只读 · 已同步'}</button><div class="sharebar">${access?action('数据设置','settings()','muted'):''}${action('分享日历','share()','sharebutton')}</div></div></div>${showingCopy?'<div class="readcopy">'+shareSource+' · '+copyTime(fallback[0])+'<br>当前显示公开副本，页面会自动检查更新。</div>':''}`+(page===2?'<section class="card">'+(done.map((x,i)=>(!i||done[i-1].d.slice(0,7)!==x.d.slice(0,7)?'<h3 style="padding:15px 0">'+x.d.slice(0,7)+'</h3>':'')+item(x)).join('')||'<p class="empty">暂无训练记录</p>')+'</section>':`<div class="cycle"><div><b>三分化</b>　背 · 胸 · 休 · 腿 · 休</div>${action('未来 30 天 ›','upcoming()','square')}</div><div class="grid">${page?'':hero+counts}${calendar()+side}</div>`)+ '<footer>云端同步 · 跳过原因公开，训练备注仅解锁后可见</footer>'
 }
 function go(i){page=i;change(0);scrollTo(0,0)}
 function modal(title,html){
- form.innerHTML='<div class="row"><h2>'+title+'</h2>'+action(icon('close'),'dlg.close()','','关闭')+'</div>'+html
+ form.oninput=null;form.innerHTML='<div class="row"><h2>'+title+'</h2>'+action(icon('close'),'dlg.close()','','关闭')+'</div>'+html
  form.onsubmit=e=>e.preventDefault()
  if(!dlg.open)dlg.showModal()
  dlg.scrollTop=0
@@ -414,6 +543,7 @@ function day(d){
   return modal(d+' · 已跳过','<p class="notice">后续训练计划已顺延一天。</p>'+(reason?'<p class="skipDetail">'+esc(reason)+'</p>':'')+entries+(access?action(reason?'修改跳过原因':'补写跳过原因',"reasonPanel('"+d+"',true)",'lime wide')+action(d>today()?'添加计划':'补记训练',"extra('"+d+"')",'square wide'):action('解锁编辑',"unlock('"+d+"')",'square wide')))
  }
  let list=rows.filter(a=>a.d===d)
+ if(!list.length&&d>=today())return restInfo(d)
  if(list.length===1)return view(list[0].id)
  if(!access)return modal(d,list.map(item).join('')||'<p>休息日</p>')
  modal(d,list.map(item).join('')+action(d>today()?'添加计划':'补记训练',"create('"+d+"')",'lime wide'))
@@ -421,7 +551,7 @@ function day(d){
 function upcoming(){
  modal('未来 30 天',Array.from({length:30},(_,i)=>{
  let d=shift(today(),i+1),list=rows.filter(x=>x.d===d)
- return '<div class="dayline"><small>'+d.slice(5).replace('-','/')+'　周'+week[date(d).getDay()]+'</small>'+(list.length?list.map(a=>action(esc(titleFor(a))+'　›',openRow(a),'')).join(''):'<small>'+(db.delays.includes(d)?'顺延休息':'休息')+'</small>')+'</div>'
+ return '<div class="dayline"><small>'+d.slice(5).replace('-','/')+'　周'+week[date(d).getDay()]+'</small>'+(list.length?list.map(a=>action(esc(titleFor(a))+'　›',openRow(a),'')).join(''):action(db.delays.includes(d)?'顺延休息':'休息',"day('"+d+"')",'muted'))+'</div>'
  }).join(''))
 }
 function weekName(a){
@@ -433,8 +563,8 @@ function weekRow(d,list,paused){
  const reason=db.reasons[d]||''
  let content=list.map(a=>{
   const detail=a.moves.length?a.moves.length+' 个动作 · '+totalSets(a.moves):a.done?'仅打卡':''
-  const status=a.done?'已完成':a.d<today()?'未完成':'待训练'
-  return '<span class="weekLine"><span class="weekText"><b>'+esc(weekName(a))+'</b>'+(detail?'<small>'+detail+'</small>':'')+'</span><span class="pill '+(a.done?'done':'queued')+'">'+status+'</span></span>'
+  const status=a.done?'已完成':a.active?'训练中':a.d<today()?'未完成':'待训练'
+  return '<span class="weekLine"><span class="weekText"><b>'+esc(weekName(a))+'</b>'+(detail?'<small>'+detail+'</small>':'')+'</span><span class="pill '+(a.done?'done':a.active?'training':'queued')+'">'+status+'</span></span>'
  }).join('')
  if(paused){
   content+='<span class="weekLine"><span class="weekText"><b>已跳过</b>'+(reason?'<small class="skipNote">'+esc(reason)+'</small>':'<small>后续计划已顺延</small>')+'</span><span class="pill deferred">顺延 1 天</span></span>'
@@ -456,7 +586,7 @@ function reasonPanel(d,editing=false){
    if(db.delays.includes(d))return
    for(let a of db.items)if(!a.done){if(a.d>=d)a.d=shift(a.d,1);if(a.origin&&a.origin>=d)a.origin=shift(a.origin,1)}
    db.reasons=Object.fromEntries(Object.entries(db.reasons).map(([day,note])=>[day>=d?shift(day,1):day,note]))
-   for(let arr of [db.skip,db.delays])for(let i=0;i<arr.length;i++)if(arr[i]>=d)arr[i]=shift(arr[i],1)
+   for(let arr of [db.skip,db.delays,db.advances])for(let i=0;i<arr.length;i++)if(arr[i]>=d)arr[i]=shift(arr[i],1)
    db.delays.push(d)
   }
   if(reason)db.reasons[d]=reason
@@ -466,7 +596,7 @@ function reasonPanel(d,editing=false){
  }
 }
 function delayPlan(){
- if(!access||draft.done||draft.d<today())return
+ if(!access||draft.done||draft.active||draft.d<today())return
  draft.moves=selected()
  draft.note=$('#remarks').value
  reasonPanel(draft.d)
@@ -483,16 +613,17 @@ function view(id){if(!access)return detail(get(id));editor(structuredClone(get(i
 function editor(a){
  if(!access)return unlock()
  draft=a
- modal(a.done?'编辑记录':a.d>today()?'安排训练':'记录训练',`
- <div class="flex"><label>日期<input type="date" id="when" min="${a.done?'1900-01-01':a.fresh?'1900-01-01':today()}" max="${a.done?today():'2099-12-31'}" value="${a.d}" onchange="adjust()"></label><label>部位<select id="part" onchange="adjust()">${[0,1,3,8,null].map(k=>'<option value="'+(k??'')+'" '+(a.split===k?'selected':'')+'>'+(parts[k]||'自定义')+'</option>').join('')}</select></label></div>
+ modal(a.done?'编辑记录':a.active?'训练中':a.d>today()?'安排训练':'记录训练',`
+ <div class="flex"><label>日期<input type="date" id="when" min="${a.done?'1900-01-01':a.fresh||a.active?'1900-01-01':today()}" max="${a.done?today():'2099-12-31'}" value="${a.d}" onchange="adjust()"></label><label>部位<select id="part" onchange="adjust()">${[0,1,3,8,null].map(k=>'<option value="'+(k??'')+'" '+(a.split===k?'selected':'')+'>'+(parts[k]||'自定义')+'</option>').join('')}</select></label></div>
  <input id="title" aria-label="训练名称" value="${esc(a.name)}" ${a.split===null?'':'hidden'} placeholder="训练名称">
- ${!a.done&&!a.fresh&&a.d>=today()?action('跳过当天，后续全部顺延一天','delayPlan()','square wide'):''}
- <p class="muted">动作、重量和组数公开可见，每组次数和备注仅解锁后可见。</p><div id="choices"></div>
+ ${!a.done&&!a.active&&!a.fresh&&a.d>=today()?action('跳过当天，后续全部顺延一天','delayPlan()','square wide'):''}
+ <p class="muted">动作、重量和组数公开可见，每组次数和备注仅解锁后可见。</p><div id="order"></div><div id="choices"></div>
  <div class="flex"><input id="custom" placeholder="自定义动作" aria-label="自定义动作" style="margin:8px 0">${action('添加','addMove()','dark')}</div>
  <label>私人备注<textarea id="remarks" rows="2">${esc(a.note)}</textarea></label>
  ${!a.fresh?action(a.done?'删除记录':'删除此计划','removeEntry()','wide red'):''}
- <div class="sticky"><div id="setSummary" aria-live="polite"></div><div class="flex"><button id="plan" type="button" class="square wide" onclick="record(false)">保存计划</button><button id="log" type="button" class="lime wide" onclick="record(true)">保存记录</button></div></div>`)
+ <div class="sticky"><div id="statusNote" class="progressHint" role="status"></div><div id="setSummary" aria-live="polite"></div><div class="flex"><button id="plan" type="button" class="square wide" onclick="record(false)">存计划</button><button id="progress" type="button" class="lime wide" onclick="record(false,true)">保存进度</button><button id="reopen" type="button" class="square wide" onclick="resumeToday()">继续训练</button><button id="log" type="button" class="lime wide" onclick="record(true)">保存记录</button></div></div>`)
  $('#choices').oninput=updateSetSummary
+ form.oninput=()=>{if($('#statusNote'))$('#statusNote').textContent='有未保存的修改'}
  $('#custom').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addMove()}}
  displayChoices()
 }
@@ -510,9 +641,8 @@ function adjust(){
 }
 function displayChoices(){
  let d=$('#when').value
- $('#plan').style.display=d>=today()&&!draft.done?'':'none'
- $('#log').style.display=d<=today()?'':'none'
- const planning=!draft.done&&d>=today()
+ editButtons()
+ const planning=!draft.done&&(draft.active||d>=today())
  const history=planning?logsBefore({...draft,d}):[]
  const logs=history.filter(a=>a.split===draft.split)
  let last=logs[0],catalog=new Map()
@@ -542,7 +672,7 @@ function bump(i,sign){
 }
 function choice(x,i,d){
  let h=x.history[0],weights=[...new Set(x.history.flatMap(y=>[y.w,...(y.w.includes('+')?[]:y.w.match(/(?:各|单侧)?[\d.]+(?:kg|片)/gi)||[])]).filter(Boolean))].slice(0,5)
- return `<div class="choice"><label class="flex"><input id="c${i}" type="checkbox" ${x.on?'checked':''}><b>${esc(x.name)}</b></label>
+ return `<div class="choice"><div class="moveLabel"><label class="flex"><input id="c${i}" type="checkbox" ${x.on?'checked':''}><b>${esc(x.name)}</b></label>${tipsButton(x.name)}</div>
  ${h?'<small>'+'上次 '+h.d.slice(5)+' · '+daysAgo(h.d,d)+' · '+esc(metrics(h))+'　'+esc(h.r)+'</small>':''}
  <div class="fields"><div class="flex">${action('−','bump('+i+',-1)','square','减少重量')}<label>重量<input id="w${i}" value="${esc(x.w)}" placeholder="35kg / 各15kg / 5片"></label>${action('＋','bump('+i+',1)','square','增加重量')}</div>
  <div class="chooser">${weights.map(w=>action(esc(w),"document.getElementById('w"+i+"').value=this.textContent",'chip')).join('')}</div>
@@ -559,28 +689,41 @@ function addMove(){
   options.push({name,w:'',r:'',on:true,history:[]})
   $('#choices').insertAdjacentHTML('beforeend',choice(options[i],i))
  }
+ const parent=$('#c'+i).closest('details');if(parent)parent.open=true
  $('#c'+i).checked=true;updateSetSummary();$('#custom').value='';$('#w'+i).focus()
 }
-function record(done){
+async function record(done,active=false){
+ if(saving||!access)return
  let d=$('#when').value
- if(!validDate(d)||!$('#when').checkValidity()||(done?d>today():d<today()))return alert('请检查训练日期')
+ if(!validDate(d)||!$('#when').checkValidity()||((done||active)?d>today():d<today()))return alert('请检查训练日期')
  let name=parts[draft.split]||$('#title').value.trim()
  if(!name)return alert('请填写训练名称')
  if($('#custom').value.trim())addMove()
  for(let [i] of options.entries()){
   const input=$('#s'+i)
   if(!$('#c'+i).checked)continue
-  if(!input.reportValidity())return
+  if(!input.checkValidity()){const el=input.closest('details');if(el)el.open=true;input.reportValidity();return}
  }
  let moves=selected()
  if(!done&&d!==draft.d&&rows.some(x=>x.id!==draft.id&&x.d===d&&x.auto)&&!confirm('目标日期已有自动计划。改用当前训练替换当天计划吗？'))return
- if(!moves.length&&done&&!confirm('没有勾选动作，仅记录一次打卡？'))return
- let a={id:draft.id,d,name,split:draft.split,done,moves,note:$('#remarks').value,origin:draft.origin||null}
+ if(done&&!draft.done&&!confirm('确认完成 '+d+' 的训练？\n'+(moves.length?moves.length+' 个动作 · '+totalSets(moves):'没有勾选动作，仅记录一次打卡。')+'\n确认后计入训练次数。'))return
+ let a={id:draft.id,d,name,split:draft.split,done,active,moves,note:$('#remarks').value,origin:draft.origin||null}
  let duplicate=db.items.find(x=>x.id!==a.id&&x.d===d&&x.split===a.split&&x.done===done)
  if(duplicate&&!confirm('这天已有同部位的记录，仍要新增一条吗？'))return
  db.items=db.items.filter(x=>x.id!==a.id)
  db.items.push(a)
- focusDate=d;commit()
+ focusDate=d
+ if(active){
+  const reopen=draft.done
+  if(await commit(true)){
+   draft=structuredClone(a)
+   if(reopen)editor(draft)
+   $('form h2').textContent='训练中'
+   const skip=$('button[onclick="delayPlan()"]');if(skip)skip.hidden=true
+   editButtons()
+   $('#statusNote').textContent='进度已保存 · 可继续录入或关闭后再练'
+  }
+ }else await commit()
 }
 function removeEntry(){
  if(!confirm('确认删除？其余日期保持不变。'))return
@@ -616,7 +759,7 @@ async function restore(f){
 }
 $('#settings').innerHTML='↻'
 $('#settings').onclick=()=>access?lock():refresh()
-$('#add').onclick=()=>{if(!access)return unlock();let a=rows.find(x=>x.d===today());a?view(a.id):create()}
+$('#add').onclick=()=>{if(!access)return unlock();let a=rows.find(x=>x.active)||rows.find(x=>x.d===today());a?view(a.id):create()}
 dlg.oncancel=e=>{if(saving)e.preventDefault()}
 dlg.onclose=()=>{if(!dlg.open){form.innerHTML='';draft=null;options=[];if(pendingRefresh||(!rev&&!showingCopy)){pendingRefresh=false;refresh()}}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
