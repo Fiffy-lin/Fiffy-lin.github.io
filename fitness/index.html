@@ -379,7 +379,7 @@ function goalStrip(plan,index){
  const daily=index===undefined
  if(!plan)return daily?'<p class="nhelp">日历同步中，请刷新后查看摄入目标。</p>':''
  const g=daily?plan.total:plan.targets[index]
- if(!g)return index===1?'<div class="goalnone">休息日不安排练前餐，计入全天摄入</div>':''
+ if(!g)return index===1?'<div class="goalnone">休息日不安排练前餐</div>':''
  const label=daily?plan.type+' · 全天目标':'本餐目标'
  const numbers=nutKeys.slice(0,4).map((k,i)=>'<span>'+nutrients[k]+'<b>'+(g[i]==null?'不设目标':g[i]+nutUnit(k))+'</b></span>').join('')
  return '<div class="goalstrip"><div class="goalheading">'+label+'</div><div class="goalnums">'+numbers+'</div></div>'
